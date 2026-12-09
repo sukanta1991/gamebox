@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 
 - The Runner: jump over brick walls and duck under rockets, with variable jump height, fast fall, rising speed, wall clusters, rockets at three heights from 300 points, and a day/night cycle every 700 points.
