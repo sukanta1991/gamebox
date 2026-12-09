@@ -1,0 +1,224 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [24, 26]
+
+    runs-on: ${{ matrix.os }}
+
+    env:
+      COVERAGE_CELL: ${{ matrix.os == 'ubuntu-latest' && matrix.node-version == 24 }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        if: env.COVERAGE_CELL != 'true'
+        run: npm run test:unit
+
+      - name: Unit tests with coverage
+        if: env.COVERAGE_CELL == 'true'
+        run: npm run test:unit:coverage
+
+      - name: Integration tests (VS Code desktop)
+        if: runner.os != 'Linux'
+        run: npm run test:integration
+
+      - name: Integration tests (VS Code desktop, virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:integration
+
+      - name: Install Chromium for web tests
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+
+      - name: Web tests (VS Code for the web)
+        if: runner.os == 'Linux'
+        run: npm run test:web
+
+      - name: Check Sonar token
+        id: sonar
+        if: env.COVERAGE_CELL == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: echo "has_token=${{ env.SONAR_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Sonar scan
+        if: steps.sonar.outputs.has_token == 'true'
+        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  package:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Determine version and channel
+        id: meta
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v*-pre ]]; then
+            echo "pre_release_flag=--pre-release" >> "$GITHUB_OUTPUT"
+          else
+            echo "pre_release_flag=" >> "$GITHUB_OUTPUT"
+          fi
+
+      # vsce runs `vscode:prepublish` (the production build), so this is the only build.
+      - name: Package extension
+        run: npx vsce package ${{ steps.meta.outputs.pre_release_flag }} --out gamebox-${{ steps.meta.outputs.version }}.vsix
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: '*.vsix'
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamebox-vsix
+          path: '*.vsix'
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: startsWith(github.ref, 'refs/tags/v')
+    environment: release
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Publish the attested artifact as-is; never rebuild here.
+      - name: Download VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: gamebox-vsix
+
+      - name: Verify tag, branch and package
+        id: release
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="$GITHUB_REF_NAME"
+          case "$tag" in
+            "v$version") pre_release=false ;;
+            "v$version-pre") pre_release=true ;;
+            *) echo "::error::Tag $tag does not match package.json version $version (expected v$version or v$version-pre)"; exit 1 ;;
+          esac
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tagged commit $GITHUB_SHA is not on main"
+            exit 1
+          fi
+          vsix="gamebox-$version.vsix"
+          if [ ! -f "$vsix" ]; then
+            echo "::error::Expected $vsix in the package artifact"
+            exit 1
+          fi
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no '## [$version]' section"
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "vsix=$vsix"
+            echo "pre_release=$pre_release"
+            if [ "$pre_release" = true ]; then echo "flag=--pre-release"; else echo "flag="; fi
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish to VS Code Marketplace
+        run: npx vsce publish --packagePath "${{ steps.release.outputs.vsix }}" ${{ steps.release.outputs.flag }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      - name: Publish to Open VSX
+        run: npx ovsx publish "${{ steps.release.outputs.vsix }}" ${{ steps.release.outputs.flag }} -p "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      - name: Create GitHub Release
+        run: |
+          prerelease=""
+          if [ "${{ steps.release.outputs.pre_release }}" = true ]; then prerelease="--prerelease"; fi
+          gh release create "${{ steps.release.outputs.tag }}" "${{ steps.release.outputs.vsix }}" \
+            --title "${{ steps.release.outputs.tag }}" --notes-file release-notes.md --verify-tag $prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
