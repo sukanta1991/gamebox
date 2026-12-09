@@ -94,6 +94,6 @@ function parseHex(color: string): [number, number, number] {
   if (!match) {
     throw new Error(`Expected #rrggbb colour, got '${color}'`);
   }
-  const value = parseInt(match[1], 16);
+  const value = Number.parseInt(match[1], 16);
   return [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff];
 }

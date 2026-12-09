@@ -12,6 +12,9 @@ updates:
     ignore:
       # Pinned to engines.vscode on purpose; bump both together.
       - dependency-name: "@types/vscode"
+      # Match the oldest Node in the CI matrix; bump the major together with it.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
