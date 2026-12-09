@@ -1,0 +1,13 @@
+**
+!dist/extension.js
+!dist/web/extension.js
+!dist/webview/*.js
+!dist/webview/*.css
+!media/**
+!images/icon.png
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!NOTICE
+**/*.map
