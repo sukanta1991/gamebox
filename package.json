@@ -1,0 +1,194 @@
+{
+  "name": "gamebox",
+  "displayName": "GameBox - Code Break Games",
+  "description": "Casual mini-games to play inside VS Code during your code breaks.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "SukantaSaha",
+  "author": "Sukanta Saha",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sukanta1991/gamebox"
+  },
+  "homepage": "https://sukanta1991.github.io/gamebox/",
+  "sponsor": {
+    "url": "https://github.com/sponsors/sukanta1991"
+  },
+  "bugs": {
+    "url": "https://github.com/sukanta1991/gamebox/issues"
+  },
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#2b3245",
+    "theme": "dark"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "game",
+    "games",
+    "arcade",
+    "runner",
+    "break",
+    "fun"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "browser": "./dist/web/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gamebox",
+          "title": "GameBox",
+          "icon": "media/gamebox.svg"
+        }
+      ]
+    },
+    "views": {
+      "gamebox": [
+        {
+          "id": "gamebox.games",
+          "name": "Games"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gamebox.open",
+        "title": "Open Game...",
+        "category": "GameBox",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gamebox.openRunner",
+        "title": "Play The Runner",
+        "category": "GameBox"
+      },
+      {
+        "command": "gamebox.showHighScores",
+        "title": "Show High Scores",
+        "category": "GameBox",
+        "icon": "$(list-ordered)"
+      },
+      {
+        "command": "gamebox.resetHighScores",
+        "title": "Reset High Scores...",
+        "category": "GameBox"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gamebox.showHighScores",
+          "when": "view == gamebox.games",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gamebox.open",
+          "when": "view == gamebox.games && viewItem == game",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GameBox",
+      "properties": {
+        "gamebox.sound.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play game sound effects."
+        },
+        "gamebox.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the GameBox launcher in the status bar."
+        },
+        "gamebox.runner.keys.jump": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Space",
+            "ArrowUp"
+          ],
+          "markdownDescription": "Keys that make the runner jump in The Runner, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.runner.keys.duck": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ArrowDown"
+          ],
+          "markdownDescription": "Keys that make the runner duck in The Runner, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.runner.keys.pause": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Escape",
+            "KeyP"
+          ],
+          "markdownDescription": "Keys that pause or resume The Runner, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs --production",
+    "build:tests": "node esbuild.mjs --tests",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p ./ && tsc -p ./tsconfig.webview.json && tsc -p ./tsconfig.test.json",
+    "lint": "eslint .",
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
+    "test:integration": "npm run build:tests && vscode-test",
+    "test:web": "npm run build:tests && vscode-test-web --browserType=chromium --headless --extensionDevelopmentPath=. --extensionTestsPath=out/test/web/index.js",
+    "test": "npm run build && npm run test:unit && npm run test:integration",
+    "test:coverage": "npm run build && npm run test:unit:coverage && npm run test:integration",
+    "package": "vsce package",
+    "publish": "vsce publish",
+    "site:build": "rm -rf _site && mkdir -p _site/assets/img && cp -R site/. _site/ && cp -R images/screenshots images/icon.png _site/assets/img/",
+    "site:preview": "npm run site:build && python3 -m http.server 8080 --bind 127.0.0.1 -d _site"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.4",
+    "@types/vscode": "1.95.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-web": "^0.0.81",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.4.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}
