@@ -32,12 +32,13 @@ jobs:
       COVERAGE_CELL: ${{ matrix.os == 'ubuntu-latest' && matrix.node-version == 24 }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -87,7 +88,7 @@ jobs:
 
       - name: Sonar scan
         if: steps.sonar.outputs.has_token == 'true'
-        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
@@ -102,10 +103,12 @@ jobs:
       attestations: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -125,7 +128,10 @@ jobs:
 
       # vsce runs `vscode:prepublish` (the production build), so this is the only build.
       - name: Package extension
-        run: npx vsce package ${{ steps.meta.outputs.pre_release_flag }} --out gamebox-${{ steps.meta.outputs.version }}.vsix
+        run: npx vsce package $PRE_RELEASE_FLAG --out "gamebox-$VERSION.vsix"
+        env:
+          PRE_RELEASE_FLAG: ${{ steps.meta.outputs.pre_release_flag }}
+          VERSION: ${{ steps.meta.outputs.version }}
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4.2.2
@@ -133,7 +139,7 @@ jobs:
           subject-path: '*.vsix'
 
       - name: Upload VSIX
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gamebox-vsix
           path: '*.vsix'
@@ -149,12 +155,13 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -164,7 +171,7 @@ jobs:
 
       # Publish the attested artifact as-is; never rebuild here.
       - name: Download VSIX
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gamebox-vsix
 
@@ -205,20 +212,27 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish to VS Code Marketplace
-        run: npx vsce publish --packagePath "${{ steps.release.outputs.vsix }}" ${{ steps.release.outputs.flag }}
+        run: npx vsce publish --packagePath "$VSIX" $FLAG
         env:
+          VSIX: ${{ steps.release.outputs.vsix }}
+          FLAG: ${{ steps.release.outputs.flag }}
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
       - name: Publish to Open VSX
-        run: npx ovsx publish "${{ steps.release.outputs.vsix }}" ${{ steps.release.outputs.flag }} -p "$OVSX_PAT"
+        run: npx ovsx publish "$VSIX" $FLAG -p "$OVSX_PAT"
         env:
+          VSIX: ${{ steps.release.outputs.vsix }}
+          FLAG: ${{ steps.release.outputs.flag }}
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
 
       - name: Create GitHub Release
         run: |
           prerelease=""
-          if [ "${{ steps.release.outputs.pre_release }}" = true ]; then prerelease="--prerelease"; fi
-          gh release create "${{ steps.release.outputs.tag }}" "${{ steps.release.outputs.vsix }}" \
-            --title "${{ steps.release.outputs.tag }}" --notes-file release-notes.md --verify-tag $prerelease
+          if [ "$PRE_RELEASE" = true ]; then prerelease="--prerelease"; fi
+          gh release create "$TAG" "$VSIX" \
+            --title "$TAG" --notes-file release-notes.md --verify-tag $prerelease
         env:
+          TAG: ${{ steps.release.outputs.tag }}
+          VSIX: ${{ steps.release.outputs.vsix }}
+          PRE_RELEASE: ${{ steps.release.outputs.pre_release }}
           GH_TOKEN: ${{ github.token }}
