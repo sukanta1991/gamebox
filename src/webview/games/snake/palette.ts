@@ -1,7 +1,7 @@
 import type { Palette } from '../../engine/Sprites';
 import type { ThemeInfo } from '../../engine/Theme';
 
-/** `f` draws in the snake/wall colour, `a` in the accent colour. */
+/** `f` draws in the snake/wall colour, `a` (food and critters) in the accent colour. */
 export interface SnakePalette extends Palette {
   readonly background: string;
   readonly ink: string;

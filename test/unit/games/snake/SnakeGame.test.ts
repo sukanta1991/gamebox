@@ -238,11 +238,22 @@ describe('SnakeGame rendering', () => {
     expect(screen.pixel(FIELD_X + 3, FIELD_Y + 1)).toBe(DARK.background);
   });
 
-  it('draws the food sprite', () => {
+  it('draws each frame offscreen and blits it to the screen in one call', () => {
+    const { game, screen } = setup();
+    const fillRect = vi.spyOn(screen, 'fillRect');
+    const drawImage = vi.spyOn(screen, 'drawImage');
+    game.render();
+    expect(fillRect).not.toHaveBeenCalled();
+    expect(drawImage).toHaveBeenCalledTimes(1);
+    const [image, x, y] = drawImage.mock.calls[0];
+    expect([image.width, image.height, x, y]).toEqual([WIDTH, HEIGHT, 0, 0]);
+  });
+
+  it('draws the food sprite in the accent colour', () => {
     const { game, world, screen } = setup();
     world.food = 0;
     game.render();
-    expect(screen.pixel(cellX(0) + 1, cellY(0))).toBe(DARK.foreground);
+    expect(screen.pixel(cellX(0) + 1, cellY(0))).toBe(DARK.accent);
     expect(screen.pixel(cellX(0) + 1, cellY(0) + 1)).toBe(DARK.background);
   });
 
@@ -330,23 +341,30 @@ describe('SnakeGame rendering', () => {
     const head = world.head;
     world.food = -1;
     game.render();
-    expect(screen.pixel(cellX(head) + 3, cellY(head))).toBe(DARK.background);
     expect(screen.pixel(cellX(head) + 2, cellY(head) + 1)).toBe(DARK.foreground);
+    expect(screen.pixel(cellX(head) + 3, cellY(head) + 1)).toBe(DARK.foreground);
 
     world.food = stepCell(head, Direction.right);
     game.render();
-    expect(screen.pixel(cellX(head) + 3, cellY(head))).toBe(DARK.foreground);
     expect(screen.pixel(cellX(head) + 2, cellY(head) + 1)).toBe(DARK.background);
+    expect(screen.pixel(cellX(head) + 3, cellY(head) + 1)).toBe(DARK.background);
   });
 
-  it('offsets the head so the snout sits in the gap ahead', () => {
+  it('offsets the head so the snout sits in the gap ahead and its sides in the gaps beside', () => {
     const { game, world, screen } = setup();
     world.food = -1;
+    game.render();
+    const start = world.head;
+    expect(screen.pixel(cellX(start) + 1, cellY(start) - 1)).toBe(DARK.foreground);
+    expect(screen.pixel(cellX(start) + 1, cellY(start) + 3)).toBe(DARK.foreground);
+
     game.onAction('up', true);
     tick(game, world);
     game.render();
     const head = world.head;
     expect(screen.pixel(cellX(head) + 1, cellY(head) - 1)).toBe(DARK.foreground);
+    expect(screen.pixel(cellX(head) - 1, cellY(head))).toBe(DARK.foreground);
+    expect(screen.pixel(cellX(head) + 3, cellY(head))).toBe(DARK.foreground);
   });
 
   it('hides the snake during the off phase of the death blink', () => {
@@ -373,7 +391,7 @@ describe('SnakeGame rendering', () => {
     game.onThemeChange(LIGHT);
     game.render();
     expect(screen.pixel(WIDTH - 1, HEIGHT - 1)).toBe(LIGHT.background);
-    expect(screen.pixel(cellX(0) + 1, cellY(0))).toBe(LIGHT.foreground);
+    expect(screen.pixel(cellX(0) + 1, cellY(0))).toBe(LIGHT.accent);
     expect(screen.pixels).not.toContain(DARK.foreground);
   });
 });

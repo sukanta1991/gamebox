@@ -48,14 +48,14 @@ Everything specific to a game lives in `src/webview/games/<id>/`, where `<id>` i
 1. `manifest.ts` exports `manifest` (`id`, `title`, `description`, codicon `icon`, `actions` including `pause`, `modes`, optional `options`). It is bundled into the extension host too, so it may import only from `src/shared` (enforced by ESLint).
 2. A class implementing `Game` from `src/webview/engine/Game.ts`. Keep simulation separate from drawing so it can be unit-tested without a canvas (see `games/snake/World.ts`).
 3. `sounds.ts` with the game's tones for `AudioSynth.play(tones)`.
-4. `index.ts` that imports `../../shell/styles.css` and calls `runGame({ title, width, height, actionLabels, options, create })`. esbuild finds it automatically and emits `dist/webview/<id>.js` and `<id>.css`.
+4. `index.ts` that imports `../../shell/styles.css` and calls `runGame({ title, width, height, actionLabels, options, create })`. esbuild finds it automatically and emits `dist/webview/<id>.js` and `<id>.css`. If the game draws indicators along its top edge, add `hudPlacement: 'above'` so the score gets its own row above the canvas instead of overlapping it (see Snake).
 
 Outside the folder:
 
 5. Add one import line for the manifest in `src/extension/registry/GameRegistry.ts`.
 6. Contribute `gamebox.<id>.keys.<action>` for every action, and `gamebox.<id>.<option>` for every option (an `enum` or an `integer` range matching the option values), in `package.json`. New games don't get their own `Play X` command; they open from **Open Game...** and the sidebar.
 7. Add unit tests in `test/unit/games/<id>/`. `test/unit/registry.test.ts` fails if a game folder is not registered or its settings are missing.
-8. Update `README.md`, `CHANGELOG.md`, and the games grid in `site/index.html`.
+8. Update `README.md`, `CHANGELOG.md`, and in `site/index.html` add a card to both the games grid and the controls grid (one row per action, listing its default keys).
 
 Games draw pixel art from code (no image or audio files), must not allocate in the per-frame path, and must stop requesting frames when paused.
 

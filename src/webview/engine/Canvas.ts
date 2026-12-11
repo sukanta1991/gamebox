@@ -25,6 +25,8 @@ export class GameCanvas {
     readonly height: number,
     private readonly container: HTMLElement,
     private readonly onResize: () => void,
+    /** Height in CSS pixels the container keeps for other content, such as a HUD row above the canvas. */
+    private readonly reservedHeight: () => number = () => 0,
   ) {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
@@ -45,7 +47,7 @@ export class GameCanvas {
       this.width,
       this.height,
       this.container.clientWidth,
-      this.container.clientHeight,
+      Math.max(0, this.container.clientHeight - this.reservedHeight()),
       window.devicePixelRatio || 1,
     );
     this.canvas.style.width = `${cssWidth}px`;

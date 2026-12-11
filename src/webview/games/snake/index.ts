@@ -13,5 +13,6 @@ runGame({
     { id: 'level', label: 'Level', values: SNAKE_LEVELS },
     { id: 'maze', label: 'Maze', values: SNAKE_MAZES, format: (value) => MAZE_LABELS[value as SnakeMaze] },
   ],
+  hudPlacement: 'above',
   create: () => new SnakeGame(),
 });

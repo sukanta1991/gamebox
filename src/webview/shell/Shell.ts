@@ -55,10 +55,12 @@ export class Shell {
     const canvasElement = h('canvas', { attrs: { role: 'img', 'aria-label': `${definition.title} game area` } });
     this.hudBest = h('span', { className: 'hud-best' });
     this.hudScore = h('span', { className: 'hud-score' });
+    const hudAbove = definition.hudPlacement === 'above';
+    const hud = h('div', { className: 'hud', attrs: { 'aria-hidden': 'true' } }, this.hudBest, this.hudScore);
     this.stage = h(
       'div',
-      { className: 'stage', attrs: { tabindex: '-1' } },
-      h('div', { className: 'hud', attrs: { 'aria-hidden': 'true' } }, this.hudBest, this.hudScore),
+      { className: hudAbove ? 'stage hud-above' : 'stage', attrs: { tabindex: '-1' } },
+      hud,
       canvasElement,
     );
     const viewport = h('div', { className: 'viewport' }, this.stage);
@@ -73,7 +75,14 @@ export class Shell {
       }
     });
     this.loop = new Loop({ update: (dt) => this.update(dt), render: (alpha) => this.render(alpha) });
-    const canvas = new GameCanvas(canvasElement, definition.width, definition.height, viewport, () => this.renderStill());
+    const canvas = new GameCanvas(
+      canvasElement,
+      definition.width,
+      definition.height,
+      viewport,
+      () => this.renderStill(),
+      hudAbove ? () => hud.offsetHeight : undefined,
+    );
     this.game.init({
       ctx: canvas.ctx,
       width: definition.width,

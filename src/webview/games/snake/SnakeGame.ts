@@ -1,6 +1,6 @@
 import type { GameOptionValue } from '../../../shared/types';
 import type { Game, GameContext } from '../../engine/Game';
-import { SpriteCache } from '../../engine/Sprites';
+import { context2d, createCanvas, SpriteCache, type SpriteImage } from '../../engine/Sprites';
 import type { ThemeInfo } from '../../engine/Theme';
 import { BONUS, CELL, CELLS, COLS, FIELD_X, FIELD_Y, HEIGHT, MAX_LEVEL, ROWS, WIDTH } from './config';
 import { toSnakeOptions } from './manifest';
@@ -16,10 +16,15 @@ const FIELD_HEIGHT = ROWS * CELL;
 const TIMER_X = FIELD_X + 10;
 const TIMER_WIDTH = 40;
 
+/** The drawing calls Snake needs, shared by on-screen and offscreen 2D contexts. */
+type Pen = CanvasDrawImage & CanvasRect & CanvasFillStrokeStyles;
+
 export class SnakeGame implements Game {
   private context!: GameContext;
   private world!: SnakeWorld;
   private palette!: SnakePalette;
+  private buffer!: SpriteImage;
+  private pen!: Pen;
   private readonly sprites = new SpriteCache<SpriteKey>(spriteRows);
 
   init(context: GameContext): void {
@@ -28,6 +33,8 @@ export class SnakeGame implements Game {
       context.audio.play(SOUNDS[event]),
     );
     this.palette = buildPalette(context.theme);
+    this.buffer = createCanvas(WIDTH, HEIGHT);
+    this.pen = context2d(this.buffer);
   }
 
   get score(): number {
@@ -60,7 +67,8 @@ export class SnakeGame implements Game {
 
   // Moves in whole cells like the original, so `alpha` is unused.
   render(): void {
-    const { ctx } = this.context;
+    // Drawn at 1:1 and then scaled in one blit: at fractional scales, adjacent rects drawn directly would leave seams.
+    const ctx = this.pen;
     const palette = this.palette;
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -73,6 +81,7 @@ export class SnakeGame implements Game {
     if (!this.world.hidden) {
       this.drawSnake(ctx);
     }
+    this.context.ctx.drawImage(this.buffer, 0, 0);
   }
 
   onAction(action: string, pressed: boolean): void {
@@ -101,7 +110,7 @@ export class SnakeGame implements Game {
 
   dispose(): void {}
 
-  private drawFrame(ctx: CanvasRenderingContext2D): void {
+  private drawFrame(ctx: Pen): void {
     const left = FIELD_X - 2;
     const top = FIELD_Y - 2;
     const width = FIELD_WIDTH + 3;
@@ -113,7 +122,7 @@ export class SnakeGame implements Game {
   }
 
   /** Walls are hollow 3px blocks joined to wall neighbours, so the solid snake stands out against them. */
-  private drawWalls(ctx: CanvasRenderingContext2D): void {
+  private drawWalls(ctx: Pen): void {
     const grid = this.world.grid;
     const edge = BODY_SIZE - 1;
     for (let cell = 0; cell < CELLS; cell++) {
@@ -140,20 +149,20 @@ export class SnakeGame implements Game {
   }
 
   /** One pip per level, right-aligned in the top strip. */
-  private drawLevel(ctx: CanvasRenderingContext2D): void {
+  private drawLevel(ctx: Pen): void {
     for (let i = 0; i < this.world.level && i < MAX_LEVEL; i++) {
       ctx.fillRect(WIDTH - 4 - i * 3, 2, 2, 3);
     }
   }
 
-  private drawFood(ctx: CanvasRenderingContext2D): void {
+  private drawFood(ctx: Pen): void {
     const food = this.world.food;
     if (food >= 0) {
       ctx.drawImage(this.sprites.get('food', this.palette), cellX(food), cellY(food));
     }
   }
 
-  private drawCritter(ctx: CanvasRenderingContext2D): void {
+  private drawCritter(ctx: Pen): void {
     const { critter, critterKind, critterTicks } = this.world;
     if (critter < 0) {
       return;
@@ -166,7 +175,7 @@ export class SnakeGame implements Game {
     ctx.fillStyle = this.palette.ink;
   }
 
-  private drawSnake(ctx: CanvasRenderingContext2D): void {
+  private drawSnake(ctx: Pen): void {
     const world = this.world;
     const last = world.length - 1;
     for (let i = 0; i < last; i++) {
@@ -191,7 +200,7 @@ export class SnakeGame implements Game {
   }
 
   /** Fills the 1px gap between consecutive segments; across a wrapped edge it fills the gap inside the field. */
-  private drawJoint(ctx: CanvasRenderingContext2D, from: number, to: number): void {
+  private drawJoint(ctx: Pen, from: number, to: number): void {
     if (stepCell(from, Direction.right) === to) {
       ctx.fillRect(cellX(from) + BODY_SIZE, cellY(from), 1, BODY_SIZE);
     } else if (stepCell(from, Direction.left) === to) {

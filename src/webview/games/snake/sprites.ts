@@ -15,9 +15,12 @@ export type SpriteKey =
   | 'headOpen2'
   | 'headOpen3';
 
-/** Facing right: the 3x3 head plus a 4th column that reaches into the gap ahead. */
-const HEAD_RIGHT = ['f.f.', 'ffff', 'fff.'];
-const HEAD_RIGHT_OPEN = ['f.ff', 'ff..', 'ffff'];
+/**
+ * Facing right: the 3x3 head plus a 4th column that reaches into the gap ahead. It is 5 rows tall, filling the
+ * 1px gaps above and below its cell, so it reads wider than the neck.
+ */
+const HEAD_RIGHT = ['.ff.', 'f.ff', 'ffff', 'ffff', '.ff.'];
+const HEAD_RIGHT_OPEN = ['.fff', 'f.f.', 'ff..', 'ffff', '.ff.'];
 
 function mirror(rows: readonly string[]): string[] {
   return rows.map((row) => [...row].reverse().join(''));
@@ -41,12 +44,12 @@ function headRows(right: readonly string[]): readonly (readonly string[])[] {
 const HEADS = headRows(HEAD_RIGHT);
 const HEADS_OPEN = headRows(HEAD_RIGHT_OPEN);
 
-/** Pixel offset of each head sprite from its cell, so the snout sits in the gap ahead. */
+/** Pixel offset of each head sprite from its cell, so the snout sits in the gap ahead and the sides in the gaps beside. */
 export const HEAD_OFFSET: readonly (readonly [number, number])[] = [
+  [-1, -1],
   [0, -1],
-  [0, 0],
-  [0, 0],
   [-1, 0],
+  [-1, -1],
 ];
 
 export const HEAD_KEYS: readonly SpriteKey[] = ['head0', 'head1', 'head2', 'head3'];
@@ -55,7 +58,7 @@ export const CRITTER_KEYS: readonly SpriteKey[] = ['critter0', 'critter1', 'crit
 
 /** Critters span two cells (7x3 px, drawn from the left cell). */
 export const SPRITES: Readonly<Record<SpriteKey, readonly string[]>> = {
-  food: ['.f.', 'f.f', '.f.'],
+  food: ['.a.', 'a.a', '.a.'],
   critter0: ['a.aaa.a', '.aaaaa.', 'a.a.a.a'],
   critter1: ['.aaa..a', 'aaaaaaa', '.aaa..a'],
   critter2: ['aa...aa', '.aaaaa.', 'aa...aa'],

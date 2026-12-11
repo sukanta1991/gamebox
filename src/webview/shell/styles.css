@@ -50,6 +50,15 @@ body {
   opacity: 0.7;
 }
 
+/* A row of its own above the canvas, right-aligned with the canvas edge; fixed height so it can be reserved before it has text. */
+.stage.hud-above .hud {
+  position: static;
+  justify-content: flex-end;
+  padding: 0 2px 6px;
+  height: 1.4em;
+  line-height: 1.4;
+}
+
 .hud-score.flash {
   visibility: hidden;
 }
