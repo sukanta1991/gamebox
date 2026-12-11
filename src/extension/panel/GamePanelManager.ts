@@ -48,6 +48,8 @@ export class GamePanelManager implements vscode.Disposable {
       readSettings: () => readSettings(game),
       setSound: (enabled) =>
         vscode.workspace.getConfiguration('gamebox').update('sound.enabled', enabled, vscode.ConfigurationTarget.Global),
+      setOption: (option, value) =>
+        vscode.workspace.getConfiguration('gamebox').update(`${game.id}.${option}`, value, vscode.ConfigurationTarget.Global),
       post: (message) => this.post(game.id, message),
       warn: (message) => this.log.warn(message),
     });

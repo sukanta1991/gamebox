@@ -1,11 +1,16 @@
 // Bundles: desktop host (node), web host (browser), per-game webviews; `--tests` bundles test suites into out/.
 import * as esbuild from 'esbuild';
 import { globSync, statSync } from 'node:fs';
+import path from 'node:path';
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 const tests = process.argv.includes('--tests');
 const WEBVIEW_BUDGET_BYTES = 150 * 1024;
+// One bundle per game folder, named after the folder (= game id).
+const gameEntries = Object.fromEntries(
+  globSync('src/webview/games/*/index.ts').map((file) => [path.basename(path.dirname(file)), file]),
+);
 
 // Emits the markers and "file:line:col: severity: msg" lines read by the npm: watch problem matcher.
 let pendingBuilds = 0;
@@ -57,7 +62,7 @@ const appBuilds = [
   },
   {
     ...common,
-    entryPoints: { runner: 'src/webview/games/runner/index.ts' },
+    entryPoints: gameEntries,
     outdir: 'dist/webview',
     format: 'iife',
     platform: 'browser',

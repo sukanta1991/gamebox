@@ -133,6 +133,11 @@ h2 {
   margin: 0 0 12px;
 }
 
+h3 {
+  font-size: 1.25rem;
+  margin: 16px 0 8px;
+}
+
 .lead {
   font-size: 1.15rem;
   color: var(--muted);
@@ -167,7 +172,7 @@ h2 {
 
 .hero-shot,
 .shot,
-.gallery img {
+.game-card img {
   display: block;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -186,10 +191,34 @@ h2 {
   margin-bottom: 6px;
 }
 
-.gallery {
+.game-grid {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
   margin-block: 16px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.game-card h3,
+.game-card p,
+.game-card .features {
+  margin: 0;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: auto;
 }
 
 figure {

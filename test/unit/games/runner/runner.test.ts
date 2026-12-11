@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from '../../src/webview/engine/Rng';
-import { STEP_MS } from '../../src/webview/engine/Loop';
-import { parseSprite } from '../../src/webview/engine/Sprites';
-import { createBox, overlaps, setBox, type Box } from '../../src/webview/games/runner/Box';
+import { createRng } from '../../../../src/webview/engine/Rng';
+import { STEP_MS } from '../../../../src/webview/engine/Loop';
+import { parseSprite } from '../../../../src/webview/engine/Sprites';
+import { createBox, overlaps, setBox, type Box } from '../../../../src/webview/games/runner/Box';
 import {
   DAY_NIGHT_PERIOD,
   PHYSICS,
@@ -13,13 +13,13 @@ import {
   SPAWN,
   SPEED,
   WALL,
-} from '../../src/webview/games/runner/config';
-import { Obstacle } from '../../src/webview/games/runner/Obstacle';
-import { buildPalettes } from '../../src/webview/games/runner/palettes';
-import { Runner } from '../../src/webview/games/runner/Runner';
-import { minGap } from '../../src/webview/games/runner/Spawner';
-import { SPRITES, wallRows } from '../../src/webview/games/runner/sprites';
-import { RunnerWorld, type WorldEvent } from '../../src/webview/games/runner/World';
+} from '../../../../src/webview/games/runner/config';
+import { Obstacle } from '../../../../src/webview/games/runner/Obstacle';
+import { buildPalettes } from '../../../../src/webview/games/runner/palettes';
+import { Runner } from '../../../../src/webview/games/runner/Runner';
+import { minGap } from '../../../../src/webview/games/runner/Spawner';
+import { SPRITES, wallRows } from '../../../../src/webview/games/runner/sprites';
+import { RunnerWorld, type WorldEvent } from '../../../../src/webview/games/runner/World';
 
 const RUNNER_FRONT = RUNNER_X + 10;
 

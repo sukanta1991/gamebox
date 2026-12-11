@@ -17,4 +17,20 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
     },
   },
+  {
+    files: ['src/webview/games/*/manifest.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(?!(\.\./)+shared/)`,
+              message: 'Game manifests are bundled into the extension host; import only from src/shared.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

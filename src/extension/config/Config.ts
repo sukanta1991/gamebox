@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import type { GameManifest, GameSettings } from '../../shared/types';
+import { allowsOptionValue } from '../../shared/options';
+import type { GameManifest, GameOptionValue, GameSettings } from '../../shared/types';
 
 const SECTION = 'gamebox';
 const KEY_CODE_PATTERN = /^[A-Za-z0-9]{1,32}$/;
@@ -13,7 +14,14 @@ export function readSettings(game: GameManifest): GameSettings {
     const configured = sanitizeKeys(config.get<unknown>(setting));
     keys[action] = configured.length > 0 ? configured : sanitizeKeys(config.inspect<unknown>(setting)?.defaultValue);
   }
-  return { soundEnabled: config.get<boolean>('sound.enabled', true), keys };
+  const options: Record<string, GameOptionValue> = {};
+  for (const option of game.options ?? []) {
+    const setting = `${game.id}.${option.id}`;
+    const candidates = [config.get<unknown>(setting), config.inspect<unknown>(setting)?.defaultValue];
+    options[option.id] =
+      candidates.find((value): value is GameOptionValue => allowsOptionValue(option, value)) ?? option.values[0];
+  }
+  return { soundEnabled: config.get<boolean>('sound.enabled', true), keys, options };
 }
 
 export function isStatusBarEnabled(): boolean {

@@ -1,20 +1,13 @@
-import type { AudioSynth, SoundName } from '../../engine/AudioSynth';
+import type { AudioSynth } from '../../engine/AudioSynth';
 import type { Game, GameContext } from '../../engine/Game';
 import { SpriteCache } from '../../engine/Sprites';
 import type { ThemeInfo } from '../../engine/Theme';
 import { GROUND_Y, NIGHT_STEPS, RUNNER, RUNNER_X } from './config';
 import { buildPalettes, hasDayNight, type RunnerPalette } from './palettes';
 import { Scenery } from './Scenery';
+import { SOUNDS } from './sounds';
 import { spriteRows, type SpriteKey } from './sprites';
-import { RunnerWorld, type WorldEvent } from './World';
-
-const SOUNDS: Readonly<Record<WorldEvent, SoundName>> = {
-  jump: 'jump',
-  duck: 'duck',
-  milestone: 'milestone',
-  rocket: 'rocket',
-  hit: 'hit',
-};
+import { RunnerWorld } from './World';
 
 export class RunnerGame implements Game {
   private context!: GameContext;

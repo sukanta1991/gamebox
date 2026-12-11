@@ -1,5 +1,5 @@
 import { MAX_NAME_LENGTH, MAX_SCORE, sanitizeName } from '../../shared/scoring';
-import type { GameSettings, GameView, ScoreEntry } from '../../shared/types';
+import type { GameOptionValue, GameSettings, GameView, ScoreEntry } from '../../shared/types';
 import { AudioSynth } from '../engine/AudioSynth';
 import { GameCanvas } from '../engine/Canvas';
 import type { Game, GameDefinition } from '../engine/Game';
@@ -27,7 +27,7 @@ export function runGame(definition: GameDefinition): Shell {
 /** Owns the screen flow (menu, play, pause, game over, leaderboard) around one game. */
 export class Shell {
   private screen: Screen = 'loading';
-  private settings: GameSettings = { soundEnabled: true, keys: {} };
+  private settings: GameSettings = { soundEnabled: true, keys: {}, options: {} };
   private scores: readonly ScoreEntry[] = [];
   private lastInitials = '';
   private highlightRank: number | undefined;
@@ -45,6 +45,7 @@ export class Shell {
   private readonly hudScore: HTMLElement;
   private readonly overlay: HTMLElement;
   private readonly live: HTMLElement;
+  private readonly optionSelects = new Map<string, HTMLSelectElement>();
 
   constructor(
     private readonly definition: GameDefinition,
@@ -144,6 +145,22 @@ export class Shell {
     this.settings = settings;
     this.input.setKeymap(settings.keys);
     this.audio.muted = !settings.soundEnabled;
+    this.game.configure?.(settings.options);
+    for (const [id, select] of this.optionSelects) {
+      const value = settings.options[id];
+      if (value !== undefined) {
+        select.value = String(value);
+      }
+    }
+    if (this.screen === 'menu' || this.screen === 'leaderboard') {
+      this.game.reset();
+      this.renderStill();
+    }
+  }
+
+  private setOption(id: string, value: GameOptionValue): void {
+    this.applySettings({ ...this.settings, options: { ...this.settings.options, [id]: value } });
+    this.bridge.post({ type: 'setOption', option: id, value });
   }
 
   // Screen transitions
@@ -200,7 +217,8 @@ export class Shell {
     this.screen = 'gameover';
     this.announce(`Game over. Score ${this.finalScore}.`);
     this.renderGameOver('waiting');
-    this.bridge.post({ type: 'gameOver', score: this.finalScore });
+    const detail = this.game.scoreDetail;
+    this.bridge.post({ type: 'gameOver', score: this.finalScore, ...(detail === undefined ? {} : { detail }) });
   }
 
   // Loop callbacks
@@ -302,6 +320,26 @@ export class Shell {
     });
     sound.setAttribute('aria-pressed', String(this.settings.soundEnabled));
 
+    this.optionSelects.clear();
+    const optionDefs = this.definition.options ?? [];
+    const options = h('div', { className: 'options' });
+    for (const option of optionDefs) {
+      const id = `option-${option.id}`;
+      const select = h(
+        'select',
+        { attrs: { id } },
+        ...option.values.map((value) => h('option', { text: option.format?.(value) ?? String(value), attrs: { value: String(value) } })),
+      );
+      select.value = String(this.settings.options[option.id] ?? option.values[0]);
+      select.addEventListener('change', () => {
+        const value = option.values.find((candidate) => String(candidate) === select.value);
+        if (value !== undefined) {
+          this.setOption(option.id, value);
+        }
+      });
+      this.optionSelects.set(option.id, select);
+      options.append(h('label', { text: option.label, attrs: { for: id } }), select);
+    }
     const hints = h('dl', { className: 'keys' });
     for (const [action, label] of Object.entries(this.definition.actionLabels)) {
       const keys = this.settings.keys[action] ?? [];
@@ -317,6 +355,7 @@ export class Shell {
         button('High scores', () => this.show('leaderboard')),
         sound,
       ),
+      optionDefs.length > 0 ? options : undefined,
       hints,
     );
   }
@@ -404,6 +443,7 @@ export class Shell {
   }
 
   private renderLeaderboard(): void {
+    const showDetail = this.scores.some((entry) => entry.detail !== undefined);
     const body = h('tbody');
     this.scores.forEach((entry, index) => {
       const rank = index + 1;
@@ -415,6 +455,7 @@ export class Shell {
           h('td', { className: 'num', text: String(rank) }),
           h('td', { text: entry.name }),
           h('td', { className: 'num', text: String(entry.score) }),
+          showDetail && h('td', { text: entry.detail ?? '' }),
           h('td', { text: new Date(entry.at).toLocaleDateString() }),
         ),
       );
@@ -433,6 +474,7 @@ export class Shell {
                 h('th', { text: '#', attrs: { scope: 'col' } }),
                 h('th', { text: 'Name', attrs: { scope: 'col' } }),
                 h('th', { text: 'Score', attrs: { scope: 'col' } }),
+                showDetail && h('th', { text: 'Mode', attrs: { scope: 'col' } }),
                 h('th', { text: 'Date', attrs: { scope: 'col' } }),
               ),
             ),
