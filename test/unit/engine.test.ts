@@ -189,9 +189,13 @@ describe('Input', () => {
 });
 
 describe('computeFit', () => {
-  it('uses the largest integer scale that fits', () => {
-    expect(computeFit(600, 150, 1300, 700, 1)).toEqual({ cssWidth: 1200, cssHeight: 300, pixelRatio: 2 });
-    expect(computeFit(600, 150, 1300, 700, 2).pixelRatio).toBe(4);
+  it('scales fractionally to fill the available width', () => {
+    expect(computeFit(600, 150, 1300, 700, 1)).toEqual({ cssWidth: 1300, cssHeight: 325, pixelRatio: 1300 / 600 });
+    expect(computeFit(600, 150, 1300, 700, 2).pixelRatio).toBe((2 * 1300) / 600);
+  });
+
+  it('is limited by height when the container is too short', () => {
+    expect(computeFit(600, 150, 2000, 200, 1)).toMatchObject({ cssWidth: 800, cssHeight: 200 });
   });
 
   it('shrinks fractionally when smaller than 1x, with a floor', () => {

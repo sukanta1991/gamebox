@@ -150,6 +150,93 @@
             "KeyP"
           ],
           "markdownDescription": "Keys that pause or resume The Runner, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.keys.up": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ArrowUp",
+            "KeyW",
+            "Numpad8"
+          ],
+          "markdownDescription": "Keys that turn the snake up in Snake, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.keys.down": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ArrowDown",
+            "KeyS",
+            "Numpad2"
+          ],
+          "markdownDescription": "Keys that turn the snake down in Snake, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.keys.left": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ArrowLeft",
+            "KeyA",
+            "Numpad4"
+          ],
+          "markdownDescription": "Keys that turn the snake left in Snake, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.keys.right": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "ArrowRight",
+            "KeyD",
+            "Numpad6"
+          ],
+          "markdownDescription": "Keys that turn the snake right in Snake, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.keys.pause": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Escape",
+            "KeyP"
+          ],
+          "markdownDescription": "Keys that pause or resume Snake, as [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) values."
+        },
+        "gamebox.snake.level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9,
+          "default": 5,
+          "description": "Starting level (speed) in Snake. The level rises as you eat; higher levels score more per food."
+        },
+        "gamebox.snake.maze": {
+          "type": "string",
+          "enum": [
+            "none",
+            "box",
+            "tunnel",
+            "mill",
+            "rails",
+            "apartment"
+          ],
+          "enumDescriptions": [
+            "Open field; the snake wraps around every edge.",
+            "Walls all around the field.",
+            "Walls with openings in the middle of each side.",
+            "Two L-shaped walls in a pinwheel.",
+            "Two long horizontal walls.",
+            "Rooms joined by doorways, with exits that wrap."
+          ],
+          "default": "none",
+          "description": "Maze layout in Snake."
         }
       }
     }

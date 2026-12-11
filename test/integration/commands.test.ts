@@ -40,6 +40,19 @@ describe('commands', () => {
     }
   });
 
+  it('opens Snake once through the generic command', async () => {
+    await vscode.commands.executeCommand('gamebox.open', 'snake');
+    await waitFor(() => gameTabs('Snake').length === 1, 'snake panel to open');
+
+    await vscode.commands.executeCommand('gamebox.open', { id: 'snake' });
+    await vscode.commands.executeCommand('gamebox.showHighScores', 'snake');
+
+    const tabs = gameTabs('Snake');
+    if (tabs.length !== 1) {
+      throw new Error(`Expected 1 snake tab, found ${tabs.length}`);
+    }
+  });
+
   it('ignores unknown game ids', async () => {
     await vscode.commands.executeCommand('gamebox.open', 'no-such-game');
     await vscode.commands.executeCommand('gamebox.open', { id: 42 });

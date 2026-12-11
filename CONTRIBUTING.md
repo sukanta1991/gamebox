@@ -39,16 +39,23 @@ Please run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run test:we
 - `src/webview/engine/` – game runtime: fixed-step loop, input mapping, synthesized audio, pixel sprites, theme, canvas scaling, host bridge.
 - `src/webview/shell/` – menus, HUD, pause, game over, name entry, and leaderboard around every game.
 - `src/webview/games/<id>/` – one folder per game.
-- `test/unit/` – Vitest unit tests. `test/integration/` – tests run inside VS Code desktop and web. `test/web/` – web test runner.
+- `test/unit/` – Vitest unit tests (per-game tests in `test/unit/games/<id>/`). `test/integration/` – tests run inside VS Code desktop and web. `test/web/` – web test runner.
 
 ## Adding a game
 
-1. Create `src/webview/games/<id>/` with a class implementing `Game` from `src/webview/engine/Game.ts`, and an `index.ts` that imports `../../shell/styles.css` and calls `runGame({ title, width, height, actionLabels, create })`.
-2. Keep simulation separate from drawing so it can be unit-tested without a canvas (see `games/runner/World.ts`).
-3. Add an esbuild entry in `esbuild.mjs` (`<id>: 'src/webview/games/<id>/index.ts'`), which emits `dist/webview/<id>.js` and `<id>.css`.
-4. Register a manifest in `src/extension/registry/GameRegistry.ts` (`id`, `title`, `description`, codicon `icon`, `script`, `style`, `actions`, `modes`).
-5. Contribute key settings `gamebox.<id>.keys.<action>` for every action in `package.json`, and optionally a `gamebox.open<Name>` command (like `gamebox.openRunner`).
-6. Add unit tests for the game logic and update `README.md` and `CHANGELOG.md`.
+Everything specific to a game lives in `src/webview/games/<id>/`, where `<id>` is the folder name and the game id:
+
+1. `manifest.ts` exports `manifest` (`id`, `title`, `description`, codicon `icon`, `actions` including `pause`, `modes`, optional `options`). It is bundled into the extension host too, so it may import only from `src/shared` (enforced by ESLint).
+2. A class implementing `Game` from `src/webview/engine/Game.ts`. Keep simulation separate from drawing so it can be unit-tested without a canvas (see `games/snake/World.ts`).
+3. `sounds.ts` with the game's tones for `AudioSynth.play(tones)`.
+4. `index.ts` that imports `../../shell/styles.css` and calls `runGame({ title, width, height, actionLabels, options, create })`. esbuild finds it automatically and emits `dist/webview/<id>.js` and `<id>.css`.
+
+Outside the folder:
+
+5. Add one import line for the manifest in `src/extension/registry/GameRegistry.ts`.
+6. Contribute `gamebox.<id>.keys.<action>` for every action, and `gamebox.<id>.<option>` for every option (an `enum` or an `integer` range matching the option values), in `package.json`. New games don't get their own `Play X` command; they open from **Open Game...** and the sidebar.
+7. Add unit tests in `test/unit/games/<id>/`. `test/unit/registry.test.ts` fails if a game folder is not registered or its settings are missing.
+8. Update `README.md`, `CHANGELOG.md`, and the games grid in `site/index.html`.
 
 Games draw pixel art from code (no image or audio files), must not allocate in the per-frame path, and must stop requesting frames when paused.
 

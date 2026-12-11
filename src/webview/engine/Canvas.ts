@@ -7,11 +7,11 @@ export interface CanvasFit {
 
 const MIN_SCALE = 0.25;
 
-/** Integer CSS scale when the world fits at least 1×, so pixel art stays crisp; fractional only below 1×. */
+/** Largest scale that fits the container, keeping aspect ratio; floored at MIN_SCALE. */
 export function computeFit(width: number, height: number, availWidth: number, availHeight: number, dpr: number): CanvasFit {
-  const fit = Math.min(availWidth / width, availHeight / height);
-  const scale = fit >= 1 ? Math.floor(fit) : Math.max(fit, MIN_SCALE);
-  return { cssWidth: width * scale, cssHeight: height * scale, pixelRatio: scale * dpr };
+  const scale = Math.max(Math.min(availWidth / width, availHeight / height), MIN_SCALE);
+  // Whole CSS pixels avoid sub-pixel blur at the canvas edges.
+  return { cssWidth: Math.floor(width * scale), cssHeight: Math.floor(height * scale), pixelRatio: scale * dpr };
 }
 
 /** Owns the game canvas: fixed logical resolution, scaled to its container, smoothing off. */

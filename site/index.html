@@ -40,24 +40,43 @@
     </section>
 
     <section id="games" class="container">
-      <h2>The Runner</h2>
-      <p>Run as far as you can through the city. Jump over brick walls, duck under rockets, and watch the day turn to night as your score climbs.</p>
-      <ul class="features">
-        <li><strong>Hold to jump higher</strong>, tap for a short hop, press duck mid-air to drop fast.</li>
-        <li><strong>Rockets from 300 points</strong> at three heights: jump the low ones, duck the middle ones, stay grounded for the high ones.</li>
-        <li><strong>Always fair:</strong> every obstacle can be cleared; speed, wall groups and rockets ramp up as you go.</li>
-        <li><strong>Top 10 high scores</strong> with your name, synced across machines with Settings Sync.</li>
-      </ul>
-      <div class="gallery">
-        <figure><img src="assets/img/screenshots/runner-day.png" alt="The Runner by day" width="1200" height="300"><figcaption>Day</figcaption></figure>
-        <figure><img src="assets/img/screenshots/runner-night.png" alt="The Runner at night with lit windows and a rocket" width="1200" height="300"><figcaption>Night</figcaption></figure>
-        <figure><img src="assets/img/screenshots/runner-high-contrast.png" alt="The Runner in a high-contrast theme" width="1200" height="300"><figcaption>High contrast</figcaption></figure>
+      <h2>Games</h2>
+      <div class="game-grid">
+        <article class="game-card" aria-labelledby="game-runner">
+          <img src="assets/img/screenshots/runner-day.png" alt="The Runner by day" width="1200" height="300">
+          <h3 id="game-runner">The Runner</h3>
+          <p>Run as far as you can through the city. Jump over brick walls, duck under rockets, and watch the day turn to night as your score climbs.</p>
+          <ul class="features">
+            <li><strong>Hold to jump higher</strong>, tap for a short hop, press duck mid-air to drop fast.</li>
+            <li><strong>Rockets from 300 points</strong> at three heights: jump the low ones, duck the middle ones, stay grounded for the high ones.</li>
+            <li><strong>Always fair:</strong> every obstacle can be cleared; speed, wall groups and rockets ramp up as you go.</li>
+          </ul>
+          <div class="thumbs">
+            <figure><img src="assets/img/screenshots/runner-night.png" alt="The Runner at night with lit windows and a rocket" width="1200" height="300"><figcaption>Night</figcaption></figure>
+            <figure><img src="assets/img/screenshots/runner-high-contrast.png" alt="The Runner in a high-contrast theme" width="1200" height="300"><figcaption>High contrast</figcaption></figure>
+          </div>
+        </article>
+        <article class="game-card" aria-labelledby="game-snake">
+          <img src="assets/img/screenshots/snake.png" alt="Snake with no maze: a long snake, a food pellet and a bonus critter with its timer" width="1008" height="576">
+          <h3 id="game-snake">Snake</h3>
+          <p>The classic phone-style snake. Eat to grow, don't bite your own tail, and slip through the edges of the screen to come out on the other side.</p>
+          <ul class="features">
+            <li><strong>Levels 1–9</strong> that speed up as you eat; each food is worth the current level.</li>
+            <li><strong>Six mazes:</strong> No maze, Box, Tunnel, Mill, Rails and Apartment, picked from the game menu.</li>
+            <li><strong>Bonus critters</strong> every 5 foods: the faster you catch them, the more they are worth.</li>
+          </ul>
+          <div class="thumbs">
+            <figure><img src="assets/img/screenshots/snake-box.png" alt="Snake in the Box maze in a light theme" width="1008" height="576"><figcaption>Box maze</figcaption></figure>
+            <figure><img src="assets/img/screenshots/snake-high-contrast.png" alt="Snake in the Apartment maze in a high-contrast theme" width="1008" height="576"><figcaption>High contrast</figcaption></figure>
+          </div>
+        </article>
       </div>
-      <p class="muted">More games are on the way.</p>
+      <p class="muted">Every game keeps a top 10 high-score table with your name, synced across machines with Settings Sync. More games are on the way.</p>
     </section>
 
     <section id="controls" class="container">
       <h2>Controls</h2>
+      <h3>The Runner</h3>
       <table>
         <thead><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
         <tbody>
@@ -66,14 +85,22 @@
           <tr><td>Pause / resume</td><td><kbd>Esc</kbd> <kbd>P</kbd></td></tr>
         </tbody>
       </table>
-      <p>Keys are configurable in VS Code settings (<code>gamebox.runner.keys.*</code>). The game pauses when you switch tabs, and every menu works with the keyboard alone.</p>
+      <h3>Snake</h3>
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
+        <tbody>
+          <tr><td>Turn up / down / left / right</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>, <kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd>, numpad <kbd>8</kbd> <kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd></td></tr>
+          <tr><td>Pause / resume</td><td><kbd>Esc</kbd> <kbd>P</kbd></td></tr>
+        </tbody>
+      </table>
+      <p>Keys are configurable in VS Code settings (<code>gamebox.&lt;game&gt;.keys.*</code>). Games pause when you switch tabs, and every menu works with the keyboard alone.</p>
     </section>
 
     <section class="container">
       <h2>Made for VS Code</h2>
       <ul class="features">
         <li><strong>Desktop and web:</strong> Windows, macOS, Linux, vscode.dev and github.dev.</li>
-        <li><strong>Follows your theme:</strong> menus use your VS Code colours; light, dark and high-contrast game art.</li>
+        <li><strong>Follows your theme:</strong> menus and Snake use your VS Code colours; The Runner has light, dark and high-contrast art.</li>
         <li><strong>Lightweight:</strong> art drawn in code, sounds synthesized, zero CPU while paused or hidden.</li>
         <li><strong>Accessible:</strong> keyboard-only play, screen-reader labels, and reduced motion support.</li>
       </ul>

@@ -68,6 +68,17 @@ describe('ScoreStore', () => {
     expect(await store.add('runner', '<img>', 50)).toBeUndefined();
   });
 
+  it('stores a sanitized detail, and none when it is invalid', async () => {
+    const store = new ScoreStore(new FakeMemento());
+    await store.add('runner', 'AAA', 50, day(1), ' L5  Box ');
+    await store.add('runner', 'BBB', 40, day(2), '<b>');
+    await store.add('runner', 'CCC', 30, day(3));
+    const [first, second, third] = store.get('runner');
+    expect(first.detail).toBe('L5 Box');
+    expect(second).not.toHaveProperty('detail');
+    expect(third).not.toHaveProperty('detail');
+  });
+
   it('remembers the last initials', async () => {
     const store = new ScoreStore(new FakeMemento());
     expect(store.lastInitials()).toBe('');
@@ -91,6 +102,9 @@ describe('ScoreStore', () => {
     memento.data.set(SCORES_KEY, {
       runner: [
         { name: 'OK', score: 5, at: day(1).toISOString() },
+        { name: 'Tagged', score: 4, at: day(1).toISOString(), detail: 'L5 Box' },
+        { name: 'BadTag', score: 3, at: day(1).toISOString(), detail: '<script>' },
+        { name: 'NumTag', score: 2, at: day(1).toISOString(), detail: 7 },
         { name: '<b>', score: 9, at: day(1).toISOString() },
         { name: 'NaN', score: 'x', at: day(1).toISOString() },
         { name: 'Date', score: 7, at: 'not a date' },
@@ -100,7 +114,7 @@ describe('ScoreStore', () => {
     });
     memento.data.set(LAST_INITIALS_KEY, 42);
     const store = new ScoreStore(memento);
-    expect(store.get('runner').map((s) => s.name)).toEqual(['OK']);
+    expect(store.get('runner').map((s) => s.name)).toEqual(['OK', 'Tagged']);
     expect(store.get('other')).toEqual([]);
     expect(store.lastInitials()).toBe('');
 

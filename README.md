@@ -18,6 +18,19 @@ Run as far as you can through the city. Jump over brick walls, duck under rocket
 | --- | --- | --- |
 | ![Day](images/screenshots/runner-day.png) | ![Night](images/screenshots/runner-night.png) | ![High contrast](images/screenshots/runner-high-contrast.png) |
 
+### Snake
+
+The classic phone-style snake. Eat food to grow, don't bite your own tail, and slip through the edges of the screen to come out on the other side.
+
+- Pick a starting level (1–9) and one of six mazes (No maze, Box, Tunnel, Mill, Rails, Apartment) from the game menu or in Settings.
+- Each food is worth the current level in points, and every 10 foods the level and speed go up, to a maximum of 9.
+- Every 5 foods a bonus critter appears for a short time: the faster you catch it, the more it is worth.
+- The edges wrap in every maze, so a gap in a wall leads to the opposite side.
+
+| No maze | Box | Apartment, high contrast |
+| --- | --- | --- |
+| ![Snake with no maze in a dark theme](images/screenshots/snake.png) | ![Snake in the Box maze in a light theme](images/screenshots/snake-box.png) | ![Snake in the Apartment maze in a high-contrast theme](images/screenshots/snake-high-contrast.png) |
+
 More games are on the way.
 
 ## Getting started
@@ -32,12 +45,24 @@ Open a game in any of these ways:
 
 ## Controls
 
+### The Runner
+
 | Action | Default keys |
 | --- | --- |
 | Jump (hold for higher) | `Space`, `↑` |
 | Duck / fast fall | `↓` |
 | Pause / resume | `Esc`, `P` |
 | Restart after game over | `Space` or `Enter` on **Play again** |
+
+### Snake
+
+| Action | Default keys |
+| --- | --- |
+| Turn up / down / left / right | `↑` `↓` `←` `→`, `W` `S` `A` `D`, numpad `8` `2` `4` `6` |
+| Pause / resume | `Esc`, `P` |
+| Restart after game over | `Space` or `Enter` on **Play again** |
+
+Snake remembers up to two turns pressed between moves, so a quick double turn makes a tight U-turn.
 
 The game pauses automatically when you switch tabs or VS Code loses focus. Every menu works with the keyboard alone.
 
@@ -59,12 +84,19 @@ The game pauses automatically when you switch tabs or VS Code loses focus. Every
 | `gamebox.runner.keys.jump` | `["Space", "ArrowUp"]` | Keys that make the runner jump. |
 | `gamebox.runner.keys.duck` | `["ArrowDown"]` | Keys that make the runner duck. |
 | `gamebox.runner.keys.pause` | `["Escape", "KeyP"]` | Keys that pause or resume the game. |
+| `gamebox.snake.keys.up` | `["ArrowUp", "KeyW", "Numpad8"]` | Keys that turn the snake up. |
+| `gamebox.snake.keys.down` | `["ArrowDown", "KeyS", "Numpad2"]` | Keys that turn the snake down. |
+| `gamebox.snake.keys.left` | `["ArrowLeft", "KeyA", "Numpad4"]` | Keys that turn the snake left. |
+| `gamebox.snake.keys.right` | `["ArrowRight", "KeyD", "Numpad6"]` | Keys that turn the snake right. |
+| `gamebox.snake.keys.pause` | `["Escape", "KeyP"]` | Keys that pause or resume the game. |
+| `gamebox.snake.level` | `5` | Starting level (1–9). You can also pick it from the Snake menu. |
+| `gamebox.snake.maze` | `"none"` | Maze: `none`, `box`, `tunnel`, `mill`, `rails`, or `apartment`. You can also pick it from the Snake menu. |
 
-Keys use [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) names such as `KeyW`, `Space`, or `ArrowUp`. Changes apply immediately, even mid-game.
+Keys use [`KeyboardEvent.code`](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values) names such as `KeyW`, `Space`, or `ArrowUp`. Changes apply immediately, even mid-game. A new level or maze takes effect from the next game.
 
 ## High scores
 
-Each game keeps its top 10 scores with your name and the date.
+Each game keeps its top 10 scores with your name and the date. Snake scores also show the starting level and maze they were set in, such as `L5 Box`.
 
 ![High scores](images/screenshots/leaderboard.png)
 
@@ -77,8 +109,8 @@ Use **GameBox: Reset High Scores...** to clear the scores of one game or all gam
 ## Works everywhere
 
 - VS Code desktop on Windows, macOS, and Linux, and in the browser on [vscode.dev](https://vscode.dev) and [github.dev](https://github.dev).
-- Follows your theme: menus use your VS Code colours, and the game art has light, dark, and high-contrast palettes.
-- Respects **reduce motion**: particles and the score blink are turned off.
+- Follows your theme: menus use your VS Code colours, The Runner has light, dark, and high-contrast palettes, and Snake draws in your theme's own colours.
+- Respects **reduce motion**: particles, the score blink, and Snake's crash blink are turned off.
 - Lightweight: all art is drawn in code and all sounds are synthesized, so the extension has no images or audio files to load, and a paused or hidden game uses no CPU.
 
 ## Privacy

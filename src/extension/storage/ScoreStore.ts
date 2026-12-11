@@ -1,4 +1,4 @@
-import { sanitizeName } from '../../shared/scoring';
+import { sanitizeDetail, sanitizeName } from '../../shared/scoring';
 import type { ScoreEntry } from '../../shared/types';
 
 export const SCORES_KEY = 'gamebox.scores.v1';
@@ -32,12 +32,19 @@ export class ScoreStore {
   }
 
   /** Returns the 1-based rank of the new entry, or `undefined` when it does not make the table. */
-  async add(gameId: string, rawName: string, score: number, at: Date = new Date()): Promise<number | undefined> {
+  async add(
+    gameId: string,
+    rawName: string,
+    score: number,
+    at: Date = new Date(),
+    rawDetail?: string,
+  ): Promise<number | undefined> {
     const name = sanitizeName(rawName);
     if (name === undefined || !this.qualifies(gameId, score)) {
       return undefined;
     }
-    const entry: ScoreEntry = { name, score, at: at.toISOString() };
+    const detail = rawDetail === undefined ? undefined : sanitizeDetail(rawDetail);
+    const entry: ScoreEntry = { name, score, at: at.toISOString(), ...(detail === undefined ? {} : { detail }) };
     const scores = normalize([...this.get(gameId), entry]);
     await this.memento.update(SCORES_KEY, { ...this.table(), [gameId]: scores });
     await this.memento.update(LAST_INITIALS_KEY, name);
@@ -88,6 +95,7 @@ function isScoreEntry(value: unknown): value is ScoreEntry {
     Number.isSafeInteger(entry.score) &&
     entry.score > 0 &&
     typeof entry.at === 'string' &&
-    !Number.isNaN(Date.parse(entry.at))
+    !Number.isNaN(Date.parse(entry.at)) &&
+    (entry.detail === undefined || (typeof entry.detail === 'string' && sanitizeDetail(entry.detail) === entry.detail))
   );
 }

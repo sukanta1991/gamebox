@@ -1,5 +1,8 @@
-import { isValidScore, sanitizeName } from './scoring';
-import type { GameSettings, GameView, ScoreEntry } from './types';
+import { isValidScore, sanitizeDetail, sanitizeName } from './scoring';
+import type { GameOptionValue, GameSettings, GameView, ScoreEntry } from './types';
+
+const OPTION_ID_PATTERN = /^[a-z][A-Za-z0-9]{0,31}$/;
+const MAX_OPTION_VALUE_LENGTH = 32;
 
 export type HostMessage =
   | {
@@ -16,9 +19,10 @@ export type HostMessage =
 
 export type WebviewMessage =
   | { readonly type: 'ready' }
-  | { readonly type: 'gameOver'; readonly score: number }
+  | { readonly type: 'gameOver'; readonly score: number; readonly detail?: string }
   | { readonly type: 'submitScore'; readonly score: number; readonly name: string }
-  | { readonly type: 'setSound'; readonly enabled: boolean };
+  | { readonly type: 'setSound'; readonly enabled: boolean }
+  | { readonly type: 'setOption'; readonly option: string; readonly value: GameOptionValue };
 
 export type MessageOfType<M extends { type: string }, T extends M['type']> = Extract<M, { type: T }>;
 
@@ -32,12 +36,21 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
     case 'ready':
       return true;
     case 'gameOver':
-      return isValidScore(message.score);
+      return (
+        isValidScore(message.score) &&
+        (message.detail === undefined || (typeof message.detail === 'string' && sanitizeDetail(message.detail) !== undefined))
+      );
     case 'submitScore':
       return isValidScore(message.score) && typeof message.name === 'string' && sanitizeName(message.name) !== undefined;
     case 'setSound':
       return typeof message.enabled === 'boolean';
+    case 'setOption':
+      return typeof message.option === 'string' && OPTION_ID_PATTERN.test(message.option) && isOptionValue(message.value);
     default:
       return false;
   }
+}
+
+function isOptionValue(value: unknown): value is GameOptionValue {
+  return (typeof value === 'string' && value.length <= MAX_OPTION_VALUE_LENGTH) || Number.isSafeInteger(value);
 }
