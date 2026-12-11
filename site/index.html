@@ -42,7 +42,7 @@
     <section id="games" class="container">
       <h2>Games</h2>
       <div class="game-grid">
-        <article class="game-card" aria-labelledby="game-runner">
+        <article class="card game-card" aria-labelledby="game-runner">
           <img src="assets/img/screenshots/runner-day.png" alt="The Runner by day" width="1200" height="300">
           <h3 id="game-runner">The Runner</h3>
           <p>Run as far as you can through the city. Jump over brick walls, duck under rockets, and watch the day turn to night as your score climbs.</p>
@@ -56,7 +56,7 @@
             <figure><img src="assets/img/screenshots/runner-high-contrast.png" alt="The Runner in a high-contrast theme" width="1200" height="300"><figcaption>High contrast</figcaption></figure>
           </div>
         </article>
-        <article class="game-card" aria-labelledby="game-snake">
+        <article class="card game-card" aria-labelledby="game-snake">
           <img src="assets/img/screenshots/snake.png" alt="Snake with no maze: a long snake, a food pellet and a bonus critter with its timer" width="1008" height="576">
           <h3 id="game-snake">Snake</h3>
           <p>The classic phone-style snake. Eat to grow, don't bite your own tail, and slip through the edges of the screen to come out on the other side.</p>
@@ -76,40 +76,55 @@
 
     <section id="controls" class="container">
       <h2>Controls</h2>
-      <h3>The Runner</h3>
-      <table>
-        <thead><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
-        <tbody>
-          <tr><td>Jump (hold for higher)</td><td><kbd>Space</kbd> <kbd>↑</kbd></td></tr>
-          <tr><td>Duck / fast fall</td><td><kbd>↓</kbd></td></tr>
-          <tr><td>Pause / resume</td><td><kbd>Esc</kbd> <kbd>P</kbd></td></tr>
-        </tbody>
-      </table>
-      <h3>Snake</h3>
-      <table>
-        <thead><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
-        <tbody>
-          <tr><td>Turn up / down / left / right</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>, <kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd>, numpad <kbd>8</kbd> <kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd></td></tr>
-          <tr><td>Pause / resume</td><td><kbd>Esc</kbd> <kbd>P</kbd></td></tr>
-        </tbody>
-      </table>
-      <p>Keys are configurable in VS Code settings (<code>gamebox.&lt;game&gt;.keys.*</code>). Games pause when you switch tabs, and every menu works with the keyboard alone.</p>
+      <p class="section-intro">Default keys for each game. Press any listed key; you can change them all in VS Code settings.</p>
+      <div class="controls-grid">
+        <article class="card control-card" aria-labelledby="controls-runner">
+          <h3 id="controls-runner">The Runner</h3>
+          <table class="controls-table">
+            <thead class="visually-hidden"><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Jump <span class="hint">hold for higher</span></th><td><span class="keys"><kbd>Space</kbd><span class="or">or</span><kbd>↑</kbd></span></td></tr>
+              <tr><th scope="row">Duck <span class="hint">fast fall in mid-air</span></th><td><span class="keys"><kbd>↓</kbd></span></td></tr>
+              <tr><th scope="row">Pause / resume</th><td><span class="keys"><kbd>Esc</kbd><span class="or">or</span><kbd>P</kbd></span></td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="card control-card" aria-labelledby="controls-snake">
+          <h3 id="controls-snake">Snake</h3>
+          <table class="controls-table">
+            <thead class="visually-hidden"><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Turn up</th><td><span class="keys"><kbd>↑</kbd><span class="or">or</span><kbd>W</kbd><span class="or">or</span><kbd>Num 8</kbd></span></td></tr>
+              <tr><th scope="row">Turn down</th><td><span class="keys"><kbd>↓</kbd><span class="or">or</span><kbd>S</kbd><span class="or">or</span><kbd>Num 2</kbd></span></td></tr>
+              <tr><th scope="row">Turn left</th><td><span class="keys"><kbd>←</kbd><span class="or">or</span><kbd>A</kbd><span class="or">or</span><kbd>Num 4</kbd></span></td></tr>
+              <tr><th scope="row">Turn right</th><td><span class="keys"><kbd>→</kbd><span class="or">or</span><kbd>D</kbd><span class="or">or</span><kbd>Num 6</kbd></span></td></tr>
+              <tr><th scope="row">Pause / resume</th><td><span class="keys"><kbd>Esc</kbd><span class="or">or</span><kbd>P</kbd></span></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+      <aside class="tip" aria-label="Customising keys">
+        <p><strong>Make the keys yours.</strong> Open Settings and search for <code>gamebox</code>, or edit settings such as <code>gamebox.runner.keys.jump</code> and <code>gamebox.snake.keys.up</code> directly. Each takes a list of <a href="https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values"><code>KeyboardEvent.code</code></a> values, like <code>"Space"</code> or <code>"KeyW"</code>.</p>
+        <p>Games pause automatically when you switch tabs, and every menu works with the keyboard alone.</p>
+      </aside>
     </section>
 
-    <section class="container">
+    <section id="features" class="container">
       <h2>Made for VS Code</h2>
-      <ul class="features">
-        <li><strong>Desktop and web:</strong> Windows, macOS, Linux, vscode.dev and github.dev.</li>
-        <li><strong>Follows your theme:</strong> menus and Snake use your VS Code colours; The Runner has light, dark and high-contrast art.</li>
-        <li><strong>Lightweight:</strong> art drawn in code, sounds synthesized, zero CPU while paused or hidden.</li>
-        <li><strong>Accessible:</strong> keyboard-only play, screen-reader labels, and reduced motion support.</li>
+      <ul class="feature-grid">
+        <li class="card"><strong>Desktop and web</strong><span>Windows, macOS, Linux, vscode.dev and github.dev.</span></li>
+        <li class="card"><strong>Follows your theme</strong><span>Menus and Snake use your VS Code colours; The Runner has light, dark and high-contrast art.</span></li>
+        <li class="card"><strong>Lightweight</strong><span>Art drawn in code, sounds synthesized, zero CPU while paused or hidden.</span></li>
+        <li class="card"><strong>Accessible</strong><span>Keyboard-only play, screen-reader labels, and reduced motion support.</span></li>
       </ul>
       <img class="shot" src="assets/img/screenshots/menu.png" alt="The Runner menu inside VS Code with Play, High scores and Sound buttons" width="1232" height="332">
     </section>
 
     <section id="privacy" class="container">
-      <h2>Privacy</h2>
-      <p>GameBox collects no telemetry and makes no network requests. High scores are stored in VS Code and synced only through Settings Sync if you turn it on.</p>
+      <div class="card privacy-card">
+        <h2>Privacy</h2>
+        <p>GameBox collects no telemetry and makes no network requests. High scores are stored in VS Code and synced only through Settings Sync if you turn it on.</p>
+      </div>
     </section>
   </main>
 

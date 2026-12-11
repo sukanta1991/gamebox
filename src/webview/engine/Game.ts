@@ -51,5 +51,7 @@ export interface GameDefinition {
   readonly actionLabels: Readonly<Record<string, string>>;
   /** Shown as selectors in the menu; ids must match the manifest options. */
   readonly options?: readonly GameOptionDefinition[];
+  /** `'above'` gives the score its own row above the canvas, for games that draw indicators along their top edge. Defaults to `'overlay'`. */
+  readonly hudPlacement?: 'overlay' | 'above';
   create(): Game;
 }
