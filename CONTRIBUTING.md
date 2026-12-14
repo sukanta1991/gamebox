@@ -73,7 +73,7 @@ Use clear, imperative commit messages (for example "Fix rocket hitbox at high sp
 ## Pull requests
 
 - Fill out the pull request template.
-- Ensure CI is green (typecheck, lint, build, unit, desktop and web tests across the OS/Node matrix).
+- Ensure CI and the SonarCloud quality gate are green. Fork PRs are analyzed in a separate trusted workflow after CI passes.
 - Describe what you changed and how you tested it. Screenshots or GIFs are welcome for visual changes.
 
 ## Reporting bugs and requesting features
