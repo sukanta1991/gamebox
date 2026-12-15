@@ -36,9 +36,11 @@ The classic phone-style snake. Eat food to grow, don't bite your own tail, and s
 The classic paddle duel against the CPU. Your paddle is on the left; return the ball and make the CPU miss.
 
 - Pick the CPU difficulty (Easy, Normal, Hard) and the winning score (5, 7 or 11 points) from the game menu or in Settings.
-- Where the ball meets your paddle sets its angle: hit it near the edge for a steeper return. The ball speeds up with every hit, up to a limit.
+- Where the ball meets your paddle sets its angle: hit it near the edge for a steeper return. Moving your paddle as you hit the ball adds spin, bending the return further in that direction (within the maximum angle). The ball speeds up with every hit, up to a limit.
 - The Easy CPU is slow and often aims off; the Hard CPU is fast and reacts early, but can still be out-angled.
-- Your score is 100 per point you win, plus a bonus for each point of lead when you win the match.
+- A power-up occasionally appears in the middle of the court: grab it with the ball to grow the paddle of whoever last hit it, slow the ball down, or set it on fire for a speed boost. Effects wear off after a while, and only one power-up is in play at a time.
+- Keep a rally going (hit the ball back and forth several times) for a growing streak counter and bonus points when you win that point.
+- Your score is 100 per point you win, plus a bonus for long rallies and a bonus for each point of lead when you win the match.
 
 More games are on the way.
 
@@ -133,7 +135,7 @@ Use **GameBox: Reset High Scores...** to clear the scores of one game or all gam
 
 - VS Code desktop on Windows, macOS, and Linux, and in the browser on [vscode.dev](https://vscode.dev) and [github.dev](https://github.dev).
 - Follows your theme: menus use your VS Code colours, The Runner has light, dark, and high-contrast palettes, and Snake and Pong draw in your theme's own colours.
-- Respects **reduce motion**: particles, the score blink, Snake's crash blink, and Pong's score flash and match-end blink are turned off.
+- Respects **reduce motion**: particles, the score blink, Snake's crash blink, and Pong's score flash, match-end blink, rally counter pop, and power-up pulse are turned off.
 - Lightweight: all art is drawn in code and all sounds are synthesized, so the extension has no images or audio files to load, and a paused or hidden game uses no CPU.
 
 ## Privacy

@@ -15,4 +15,8 @@ export const SOUNDS: Readonly<Record<PongEvent, readonly Tone[]>> = {
     { type: 'square', fromHz: 1568, toHz: 1568, ms: 160, gain: 0.04, delayMs: 180 },
   ],
   lose: [{ type: 'square', fromHz: 440, toHz: 110, ms: 450, gain: 0.06 }],
+  powerup: [
+    { type: 'square', fromHz: 660, toHz: 990, ms: 70, gain: 0.04 },
+    { type: 'square', fromHz: 990, toHz: 1320, ms: 70, gain: 0.04, delayMs: 60 },
+  ],
 };

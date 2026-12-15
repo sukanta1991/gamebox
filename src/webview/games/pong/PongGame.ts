@@ -12,7 +12,10 @@ import {
   PADDLE_HEIGHT,
   PADDLE_WIDTH,
   PLAYER_X,
+  POWERUP_SIZE,
+  RALLY_BONUS_MIN_HITS,
   WIDTH,
+  type PowerupType,
 } from './config';
 import { DEFAULT_THEME_MODE, toPongOptions, type PongThemeMode } from './manifest';
 import { buildPalette, type PongPalette } from './palette';
@@ -41,6 +44,7 @@ const GLYPH_ADVANCE = GLYPH_WIDTH + 1;
 const SCORE_Y = 2;
 const SCORE_GAP = 8;
 const NET_DASH = 3;
+const RALLY_Y = FIELD_TOP + 2;
 
 const MAX_SPARKS = 48;
 const TRAIL_LENGTH = 10;
@@ -54,9 +58,19 @@ const GHOST_SCALE = 4;
 const GHOST_ALPHA = 0.1;
 const GLOW_BLUR = 3;
 const VISUAL_SEED = 0x9e3779b1;
+/** Period of the gentle pulse on the rally counter and power-up icon; disabled under reduced motion. */
+const PULSE_PERIOD_MS = 360;
 
 const TINT_INK = 0;
 const TINT_ACCENT = 1;
+
+/** Fixed, theme-independent colours for each power-up type, so they stay recognisable across themes. */
+const POWERUP_COLORS: Readonly<Record<PowerupType, string>> = {
+  grow: '#58e07a',
+  slow: '#4fc3ff',
+  fire: '#ff7a3d',
+};
+const FIREBALL_COLOR = POWERUP_COLORS.fire;
 
 export class PongGame implements Game {
   private context!: GameContext;
@@ -78,6 +92,7 @@ export class PongGame implements Game {
   private popCpuMs = 0;
   private lastPlayerScore = 0;
   private lastCpuScore = 0;
+  private pulseMs = 0;
 
   init(context: GameContext): void {
     this.context = context;
@@ -127,6 +142,7 @@ export class PongGame implements Game {
     this.popCpuMs = 0;
     this.lastPlayerScore = 0;
     this.lastCpuScore = 0;
+    this.pulseMs = 0;
   }
 
   update(dtMs: number): void {
@@ -152,9 +168,11 @@ export class PongGame implements Game {
       this.drawGhostScores(ctx);
     }
     this.drawScores(ctx);
+    this.drawRally(ctx);
     this.drawTrail(ctx);
-    this.drawPaddle(ctx, PLAYER_X, world.playerY, palette.ink, this.hitPlayerMs, 1);
-    this.drawPaddle(ctx, CPU_X, world.cpuY, palette.accent, this.hitCpuMs, -1);
+    this.drawPowerup(ctx);
+    this.drawPaddle(ctx, PLAYER_X, world.playerY, palette.ink, this.hitPlayerMs, 1, world.playerPaddleHeight);
+    this.drawPaddle(ctx, CPU_X, world.cpuY, palette.accent, this.hitCpuMs, -1, world.cpuPaddleHeight);
     if (world.ballVisible) {
       this.drawBall(ctx);
     }
@@ -201,6 +219,8 @@ export class PongGame implements Game {
     } else if (event === 'wall') {
       const top = world.ballY < (FIELD_TOP + FIELD_BOTTOM) / 2;
       this.burst(world.ballX, top ? FIELD_TOP : FIELD_BOTTOM, top ? Math.PI / 2 : -Math.PI / 2, 0.8, 4, TINT_INK);
+    } else if (event === 'powerup') {
+      this.burst(world.ballX, y, 0, Math.PI, 10, TINT_ACCENT);
     } else {
       const playerScored = event === 'score' || event === 'win';
       this.burst(playerScored ? WIDTH : 0, y, playerScored ? Math.PI : 0, Math.PI / 2, 18, playerScored ? TINT_INK : TINT_ACCENT);
@@ -244,6 +264,7 @@ export class PongGame implements Game {
     this.hitCpuMs = Math.max(0, this.hitCpuMs - dtMs);
     this.popPlayerMs = Math.max(0, this.popPlayerMs - dtMs);
     this.popCpuMs = Math.max(0, this.popCpuMs - dtMs);
+    this.pulseMs = (this.pulseMs + dtMs) % PULSE_PERIOD_MS;
     this.sparks.update(dtMs);
     this.shake.update(dtMs, this.fxRng);
     this.updateTrail(dtMs);
@@ -367,6 +388,44 @@ export class PongGame implements Game {
     }
   }
 
+  /** A small, unobtrusive hit counter once a rally runs long enough to earn a bonus; doesn't pulse under reduced motion. */
+  private drawRally(ctx: CanvasRenderingContext2D): void {
+    const { world, palette } = this;
+    if (world.rallyHits < RALLY_BONUS_MIN_HITS) {
+      return;
+    }
+    const digits = String(world.rallyHits);
+    const scale = this.motion ? 1 + 0.12 * Math.sin((this.pulseMs / PULSE_PERIOD_MS) * Math.PI * 2) : 1;
+    ctx.save();
+    ctx.translate(WIDTH / 2, RALLY_Y + GLYPH_HEIGHT / 2);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = palette.accent;
+    this.drawNumber(ctx, digits, -(digits.length * GLYPH_ADVANCE - 1) / 2, -GLYPH_HEIGHT / 2);
+    ctx.restore();
+  }
+
+  /** The power-up resting on the court, drawn as a small shape coloured by type; it pulses gently unless motion is reduced. */
+  private drawPowerup(ctx: CanvasRenderingContext2D): void {
+    const item = this.world.powerup;
+    if (!item) {
+      return;
+    }
+    const scale = this.motion ? 1 + 0.15 * Math.sin((this.pulseMs / PULSE_PERIOD_MS) * Math.PI * 2) : 1;
+    const size = POWERUP_SIZE * scale;
+    ctx.fillStyle = POWERUP_COLORS[item.type];
+    if (item.type === 'slow') {
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, size / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.type === 'fire') {
+      const bar = size / 3;
+      ctx.fillRect(item.x - size / 2, item.y - bar / 2, size, bar);
+      ctx.fillRect(item.x - bar / 2, item.y - size / 2, bar, size);
+    } else {
+      ctx.fillRect(item.x - size / 2, item.y - size / 2, size, size);
+    }
+  }
+
   private drawTrail(ctx: CanvasRenderingContext2D): void {
     if (this.trail.size === 0 || !this.world.ballVisible) {
       return;
@@ -384,13 +443,21 @@ export class PongGame implements Game {
   }
 
   /** `facing` is the direction toward the court: the paddle stretches that way when hit. */
-  private drawPaddle(ctx: CanvasRenderingContext2D, x: number, centerY: number, color: string, hitMs: number, facing: 1 | -1): void {
+  private drawPaddle(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    centerY: number,
+    color: string,
+    hitMs: number,
+    facing: 1 | -1,
+    paddleHeight: number = PADDLE_HEIGHT,
+  ): void {
     const { palette } = this;
     const hit = hitMs / HIT_MS;
     const width = PADDLE_WIDTH * (1 + 0.7 * hit);
-    const height = PADDLE_HEIGHT * (1 - 0.1 * hit);
+    const height = paddleHeight * (1 - 0.1 * hit);
     const left = facing === 1 ? x : x + PADDLE_WIDTH - width;
-    const top = hit > 0 ? centerY - height / 2 : Math.round(centerY - PADDLE_HEIGHT / 2);
+    const top = hit > 0 ? centerY - height / 2 : Math.round(centerY - paddleHeight / 2);
     ctx.fillStyle = color;
     if (palette.highContrast) {
       ctx.fillRect(left, top, width, height);
@@ -417,16 +484,18 @@ export class PongGame implements Game {
 
   private drawBall(ctx: CanvasRenderingContext2D): void {
     const { world, palette } = this;
+    const fire = world.activeEffects.some((effect) => effect.type === 'fire');
+    const color = fire ? FIREBALL_COLOR : palette.ink;
     if (!palette.highContrast) {
       const halo = ctx.createRadialGradient(world.ballX, world.ballY, 0, world.ballX, world.ballY, BALL_SIZE * 2.5);
       halo.addColorStop(0, 'rgba(255,255,255,0.35)');
       halo.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = halo;
       ctx.fillRect(world.ballX - BALL_SIZE * 2.5, world.ballY - BALL_SIZE * 2.5, BALL_SIZE * 5, BALL_SIZE * 5);
-      ctx.shadowColor = palette.ink;
+      ctx.shadowColor = color;
       ctx.shadowBlur = this.pixelScale(ctx) * GLOW_BLUR;
     }
-    ctx.fillStyle = palette.ink;
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(world.ballX, world.ballY, BALL_SIZE / 2, 0, Math.PI * 2);
     ctx.fill();

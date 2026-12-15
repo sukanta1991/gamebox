@@ -17,6 +17,13 @@ import {
   PLAYER_SPEED,
   PLAYER_X,
   POINT_SCORE,
+  POWERUP_DURATION_MS,
+  POWERUP_FIRE_SPEED_MULT,
+  POWERUP_GROW_HEIGHT,
+  POWERUP_SLOW_SPEED_MULT,
+  POWERUP_SPAWN_MAX_MS,
+  RALLY_BONUS_MIN_HITS,
+  RALLY_BONUS_PER_HIT,
   SERVE_DELAY_MS,
   WIDTH,
   WIN_BONUS_PER_LEAD_POINT,
@@ -448,5 +455,159 @@ describe('PongWorld', () => {
         expect(world.ballSpeed).toBeLessThanOrEqual(BALL_MAX_SPEED);
       }
     }
+  });
+
+  describe('rally streaks', () => {
+    it('counts consecutive paddle hits and resets them on the next point', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      world.cpuY = MID_Y;
+      fly(world, PLAYER_FACE, MID_Y, -100, 0);
+      world.update(8);
+      expect(world.rallyHits).toBe(1);
+      fly(world, CPU_X - HALF_BALL, MID_Y, 100, 0);
+      world.update(8);
+      expect(world.rallyHits).toBe(2);
+
+      scorePoint(world, 'cpu');
+      expect(world.rallyHits).toBe(0);
+    });
+
+    it('awards a score bonus for rallies longer than the minimum, nothing for short ones', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      world.cpuY = MID_Y;
+      for (let i = 0; i < RALLY_BONUS_MIN_HITS + 2; i++) {
+        fly(world, PLAYER_FACE, MID_Y, -100, 0);
+        world.update(8);
+        fly(world, CPU_X - HALF_BALL, MID_Y, 100, 0);
+        world.update(8);
+      }
+      const hitsBeforePoint = world.rallyHits;
+      fly(world, CPU_X - 10, FIELD_BOTTOM - HALF_BALL, 100, 0);
+      run(world, 200);
+      expect(world.playerScore).toBe(1);
+      expect(world.score).toBe(POINT_SCORE + (hitsBeforePoint - RALLY_BONUS_MIN_HITS) * RALLY_BONUS_PER_HIT);
+
+      const { world: shortRally } = createWorld();
+      scorePoint(shortRally, 'player');
+      expect(shortRally.score).toBe(POINT_SCORE);
+    });
+  });
+
+  describe('paddle spin', () => {
+    it('adds spin in the direction the paddle is moving', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      world.setInput(false, true);
+      fly(world, PLAYER_FACE, MID_Y, -100, 0);
+      world.update(8);
+      expect(world.ballVy).toBeGreaterThan(0);
+      expect(Math.hypot(world.ballVx, world.ballVy)).toBeCloseTo(BALL_START_SPEED + BALL_SPEED_UP, 5);
+
+      const { world: upward } = createWorld();
+      upward.playerY = MID_Y;
+      upward.setInput(true, false);
+      fly(upward, PLAYER_FACE, MID_Y, -100, 0);
+      upward.update(8);
+      expect(upward.ballVy).toBeLessThan(0);
+    });
+
+    it('still clamps the bounce angle when spin pushes it further', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      world.setInput(false, true);
+      fly(world, PLAYER_FACE, MID_Y + HALF_PADDLE + HALF_BALL, -100, 0);
+      world.update(8);
+      expect(Math.atan2(Math.abs(world.ballVy), Math.abs(world.ballVx))).toBeCloseTo(MAX_BOUNCE_ANGLE, 5);
+    });
+  });
+
+  describe('power-ups', () => {
+    it('spawns one after its scheduled delay', () => {
+      const { world } = createWorld();
+      fly(world, PLAYER_X + 5, FIELD_TOP + 1, 0, 0);
+      expect(world.powerup).toBeUndefined();
+      run(world, POWERUP_SPAWN_MAX_MS + 50);
+      expect(world.powerup).toBeDefined();
+    });
+
+    it('is collected on overlap with the ball and applies its effect to the last hitter', () => {
+      const { world, events } = createWorld();
+      world.playerY = MID_Y;
+      fly(world, PLAYER_FACE, MID_Y, -100, 0);
+      world.update(8);
+      expect(events).toContain('paddle');
+
+      fly(world, PLAYER_X + 5, FIELD_TOP + 1, 0, 0);
+      run(world, POWERUP_SPAWN_MAX_MS + 50);
+      const item = world.powerup;
+      expect(item).toBeDefined();
+
+      fly(world, item!.x, item!.y, 10, 0);
+      world.update(16);
+      expect(world.powerup).toBeUndefined();
+      expect(events).toContain('powerup');
+
+      const effect = world.activeEffects.find((e) => e.type === item!.type);
+      expect(effect).toBeDefined();
+      if (item!.type === 'grow') {
+        expect(effect!.side).toBe(1);
+        expect(world.playerPaddleHeight).toBe(POWERUP_GROW_HEIGHT);
+      } else if (item!.type === 'slow') {
+        expect(world.ballSpeedMultiplier).toBe(POWERUP_SLOW_SPEED_MULT);
+      } else {
+        expect(world.ballSpeedMultiplier).toBe(POWERUP_FIRE_SPEED_MULT);
+      }
+    });
+
+    it('expires an active effect after its duration', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      fly(world, PLAYER_FACE, MID_Y, -100, 0);
+      world.update(8);
+
+      fly(world, PLAYER_X + 5, FIELD_TOP + 1, 0, 0);
+      run(world, POWERUP_SPAWN_MAX_MS + 50);
+      const item = world.powerup!;
+      fly(world, item.x, item.y, 0, 0);
+      world.update(16);
+      expect(world.activeEffects.length).toBeGreaterThan(0);
+
+      fly(world, PLAYER_X + 5, FIELD_TOP + 1, 0, 0);
+      run(world, POWERUP_DURATION_MS + 50);
+      expect(world.activeEffects.length).toBe(0);
+      expect(world.playerPaddleHeight).toBe(PADDLE_HEIGHT);
+      expect(world.ballSpeedMultiplier).toBe(1);
+    });
+
+    it('clears the pending power-up and any active effects on the next point', () => {
+      const { world } = createWorld();
+      world.playerY = MID_Y;
+      fly(world, PLAYER_FACE, MID_Y, -100, 0);
+      world.update(8);
+
+      fly(world, PLAYER_X + 5, FIELD_TOP + 1, 0, 0);
+      run(world, POWERUP_SPAWN_MAX_MS + 50);
+      const item = world.powerup!;
+      fly(world, item.x, item.y, 0, 0);
+      world.update(16);
+      expect(world.activeEffects.length).toBeGreaterThan(0);
+
+      scorePoint(world, 'player');
+      expect(world.powerup).toBeUndefined();
+      expect(world.activeEffects.length).toBe(0);
+    });
+
+    it('lets a grown paddle catch a ball a normal-height paddle would miss', () => {
+      const { world } = createWorld();
+      (world as unknown as { growSide: number }).growSide = 1;
+      (world as unknown as { growMs: number }).growMs = 5000;
+      world.playerY = MID_Y;
+      const offsetY = MID_Y + HALF_PADDLE + HALF_BALL + 2;
+      fly(world, PLAYER_FACE, offsetY, -100, 0);
+      world.update(8);
+      expect(world.ballVx).toBeGreaterThan(0);
+    });
   });
 });

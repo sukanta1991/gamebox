@@ -5,8 +5,10 @@ export const MIN_PADDLE_Y = FIELD_TOP + HALF_PADDLE;
 export const MAX_PADDLE_Y = FIELD_BOTTOM - HALF_PADDLE;
 const IDLE_Y = FIELD_TOP + FIELD_HEIGHT / 2;
 
-export function clampPaddleY(y: number): number {
-  return Math.min(MAX_PADDLE_Y, Math.max(MIN_PADDLE_Y, y));
+/** `height` lets a grown paddle (see power-ups) stay inside the court without changing its centre. */
+export function clampPaddleY(y: number, height: number = PADDLE_HEIGHT): number {
+  const half = height / 2;
+  return Math.min(FIELD_BOTTOM - half, Math.max(FIELD_TOP + half, y));
 }
 
 /**
@@ -21,11 +23,11 @@ export function cpuTargetY(profile: CpuProfile, ballX: number, ballY: number, ba
 }
 
 /** Moves the paddle toward `target` at no more than the profile's speed, stopping inside the dead zone. */
-export function stepCpu(profile: CpuProfile, paddleY: number, target: number, dtMs: number): number {
+export function stepCpu(profile: CpuProfile, paddleY: number, target: number, dtMs: number, height: number = PADDLE_HEIGHT): number {
   const distance = target - paddleY;
   if (Math.abs(distance) <= profile.deadZone) {
     return paddleY;
   }
   const move = Math.min(Math.abs(distance), (profile.speed * dtMs) / 1000);
-  return clampPaddleY(paddleY + Math.sign(distance) * move);
+  return clampPaddleY(paddleY + Math.sign(distance) * move, height);
 }

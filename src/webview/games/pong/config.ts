@@ -35,6 +35,36 @@ export const POINT_SCORE = 100;
 /** Extra score for winning the match, per point the CPU did not win. */
 export const WIN_BONUS_PER_LEAD_POINT = 50;
 
+/** A rally must reach this many paddle hits before any bonus is paid for it. */
+export const RALLY_BONUS_MIN_HITS = 4;
+/** Score per paddle hit beyond the minimum, paid to the player when they win a long rally. */
+export const RALLY_BONUS_PER_HIT = 10;
+
+/** Fraction of the hitting paddle's own velocity added to the ball's vertical speed on a bounce. */
+export const SPIN_FACTOR = 0.35;
+
+/** Shortest and longest gap between a power-up despawning (or match start) and the next one spawning. */
+export const POWERUP_SPAWN_MIN_MS = 6000;
+export const POWERUP_SPAWN_MAX_MS = 14000;
+/** A spawned power-up vanishes if left uncollected this long. */
+export const POWERUP_LIFETIME_MS = 6000;
+/** How long a collected power-up's effect lasts. */
+export const POWERUP_DURATION_MS = 8000;
+export const POWERUP_SIZE = 6;
+/** Fraction of the court width/height the power-up may spawn within, centred on the court. */
+export const POWERUP_REGION_X_MIN = 0.35;
+export const POWERUP_REGION_X_MAX = 0.65;
+export const POWERUP_MARGIN_Y = 10;
+
+export const POWERUP_TYPES = ['grow', 'slow', 'fire'] as const;
+export type PowerupType = (typeof POWERUP_TYPES)[number];
+
+/** `grow` paddle height, in place of the normal `PADDLE_HEIGHT`. */
+export const POWERUP_GROW_HEIGHT = 24;
+/** Ball speed multipliers applied while `slow`/`fire` is active; the base velocity vector is unaffected. */
+export const POWERUP_SLOW_SPEED_MULT = 0.6;
+export const POWERUP_FIRE_SPEED_MULT = 1.35;
+
 export interface CpuProfile {
   /** Paddle speed in px/s. */
   readonly speed: number;

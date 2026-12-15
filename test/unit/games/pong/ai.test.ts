@@ -74,12 +74,17 @@ function cpuConcessions(difficulty: PongDifficulty, seed: number): { player: num
 }
 
 describe('CPU opponent over whole matches', () => {
-  const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+  const matches = Object.fromEntries(
+    PONG_DIFFICULTIES.map((difficulty) => [difficulty, seeds.map((seed) => cpuConcessions(difficulty, seed))]),
+  ) as Record<PongDifficulty, { player: number; cpu: number }[]>;
   const totals = Object.fromEntries(
-    PONG_DIFFICULTIES.map((difficulty) => {
-      const results = seeds.map((seed) => cpuConcessions(difficulty, seed));
-      return [difficulty, results.reduce((sum, { player }) => sum + player, 0)];
-    }),
+    PONG_DIFFICULTIES.map((difficulty) => [difficulty, matches[difficulty].reduce((sum, { player }) => sum + player, 0)]),
+  ) as Record<PongDifficulty, number>;
+  // Points the CPU actually returns successfully; a cleaner signal than `totals` once the player
+  // is winning almost every match outright (its score saturates at `winScore`).
+  const cpuReturns = Object.fromEntries(
+    PONG_DIFFICULTIES.map((difficulty) => [difficulty, matches[difficulty].reduce((sum, { cpu }) => sum + cpu, 0)]),
   ) as Record<PongDifficulty, number>;
 
   it('is beatable on every difficulty', () => {
@@ -89,12 +94,11 @@ describe('CPU opponent over whole matches', () => {
   });
 
   it('misses more often the easier it is', () => {
-    expect(totals.easy).toBeGreaterThan(totals.normal);
-    expect(totals.normal).toBeGreaterThan(totals.hard);
+    expect(cpuReturns.easy).toBeLessThan(cpuReturns.normal);
+    expect(cpuReturns.normal).toBeLessThan(cpuReturns.hard);
   });
 
   it('can still return some balls even on easy', () => {
-    const results = seeds.map((seed) => cpuConcessions('easy', seed));
-    expect(results.reduce((sum, { cpu }) => sum + cpu, 0)).toBeGreaterThan(0);
+    expect(cpuReturns.easy).toBeGreaterThan(0);
   });
 });
