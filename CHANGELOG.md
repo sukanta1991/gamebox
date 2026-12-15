@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Added
 
 - Pong: a single-player paddle duel against a CPU with Easy, Normal and Hard difficulty, a winning score of 5, 7 or 11, ball angles that depend on where it meets the paddle, a round ball with a fading trail, synthesized sound effects, and colours from your VS Code theme.

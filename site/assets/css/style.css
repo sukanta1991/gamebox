@@ -433,6 +433,22 @@ code {
   margin-top: 32px;
 }
 
+.sponsor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sponsor p {
+  margin: 0;
+}
+
+.sponsor iframe {
+  border: 0;
+  border-radius: 6px;
+}
+
 .notfound {
   text-align: center;
   padding-block: 64px;
