@@ -79,9 +79,35 @@ jobs:
         if: runner.os == 'Linux'
         run: npm run test:web
 
+      - name: Upload Sonar coverage
+        if: always() && env.COVERAGE_CELL == 'true' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sonar-coverage-${{ github.event.pull_request.number }}
+          path: coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 1
+
+      - name: Save PR information for Sonar analysis
+        if: always() && env.COVERAGE_CELL == 'true' && github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sonar-pr-info"
+          printf '%s\n' "$PR_NUMBER" > "$RUNNER_TEMP/sonar-pr-info/pr-number"
+
+      - name: Upload PR information for Sonar analysis
+        if: always() && env.COVERAGE_CELL == 'true' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sonar-pr-info-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/sonar-pr-info/pr-number
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Check Sonar token
         id: sonar
-        if: env.COVERAGE_CELL == 'true'
+        if: env.COVERAGE_CELL == 'true' && github.event_name != 'pull_request'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: echo "has_token=${{ env.SONAR_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
