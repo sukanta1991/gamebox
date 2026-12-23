@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Debug Dash: steer a robot through a circuit-board maze and collect every code fragment while a beetle, an ant and a spider hunt you, each in its own way. Breakpoints freeze the bugs so you can squash them, goto pads carry you across the maze, and coffee gives points and speed. Three mazes, three lives plus a bonus life, and colours from your VS Code theme.
+- Debug Dash options in the menu (Difficulty and First maze), saved as settings so they also appear in the Settings editor.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

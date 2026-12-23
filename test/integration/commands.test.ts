@@ -66,6 +66,19 @@ describe('commands', () => {
     }
   });
 
+  it('opens Debug Dash once through the generic command', async () => {
+    await vscode.commands.executeCommand('gamebox.open', 'debugdash');
+    await waitFor(() => gameTabs('Debug Dash').length === 1, 'debug dash panel to open');
+
+    await vscode.commands.executeCommand('gamebox.open', { id: 'debugdash' });
+    await vscode.commands.executeCommand('gamebox.showHighScores', 'debugdash');
+
+    const tabs = gameTabs('Debug Dash');
+    if (tabs.length !== 1) {
+      throw new Error(`Expected 1 debug dash tab, found ${tabs.length}`);
+    }
+  });
+
   it('ignores unknown game ids', async () => {
     await vscode.commands.executeCommand('gamebox.open', 'no-such-game');
     await vscode.commands.executeCommand('gamebox.open', { id: 42 });
