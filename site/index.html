@@ -84,6 +84,20 @@
             <figure><img src="assets/img/screenshots/pong-high-contrast.png" alt="Pong in a high-contrast theme" width="2317" height="1307"><figcaption>High contrast</figcaption></figure>
           </div>
         </article>
+        <article class="card game-card" aria-labelledby="game-debugdash">
+          <img src="assets/img/screenshots/debugdash.png" alt="Debug Dash: a robot in a circuit-board maze full of code fragments, with three frozen bugs" width="1008" height="560">
+          <h3 id="game-debugdash">Debug Dash</h3>
+          <p>Drive a little robot through a circuit-board maze and collect every loose code fragment before the bugs catch you.</p>
+          <ul class="features">
+            <li><strong>Three bugs, three habits:</strong> the beetle follows but rests, the ant charges when it sees you, and the spider prowls where most fragments are left.</li>
+            <li><strong>Breakpoints freeze the bugs</strong> so you can squash them; goto pads carry you across the maze and coffee speeds you up.</li>
+            <li><strong>Three mazes:</strong> Stack, Loop and Branch, on Easy, Normal or Hard, with faster bugs every level.</li>
+          </ul>
+          <div class="thumbs">
+            <figure><img src="assets/img/screenshots/debugdash-loop.png" alt="Debug Dash in the Loop maze in a light theme" width="1008" height="560"><figcaption>Loop maze</figcaption></figure>
+            <figure><img src="assets/img/screenshots/debugdash-high-contrast.png" alt="Debug Dash in the Branch maze in a high-contrast theme" width="1008" height="560"><figcaption>High contrast</figcaption></figure>
+          </div>
+        </article>
       </div>
       <p class="muted">Every game keeps a top 10 high-score table with your name, synced across machines with Settings Sync. More games are on the way.</p>
     </section>
@@ -127,6 +141,19 @@
             </tbody>
           </table>
         </article>
+        <article class="card control-card" aria-labelledby="controls-debugdash">
+          <h3 id="controls-debugdash">Debug Dash</h3>
+          <table class="controls-table">
+            <thead class="visually-hidden"><tr><th scope="col">Action</th><th scope="col">Default keys</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Steer up</th><td><span class="keys"><kbd>↑</kbd><span class="or">or</span><kbd>W</kbd><span class="or">or</span><kbd>Num 8</kbd></span></td></tr>
+              <tr><th scope="row">Steer down</th><td><span class="keys"><kbd>↓</kbd><span class="or">or</span><kbd>S</kbd><span class="or">or</span><kbd>Num 2</kbd></span></td></tr>
+              <tr><th scope="row">Steer left</th><td><span class="keys"><kbd>←</kbd><span class="or">or</span><kbd>A</kbd><span class="or">or</span><kbd>Num 4</kbd></span></td></tr>
+              <tr><th scope="row">Steer right</th><td><span class="keys"><kbd>→</kbd><span class="or">or</span><kbd>D</kbd><span class="or">or</span><kbd>Num 6</kbd></span></td></tr>
+              <tr><th scope="row">Pause / resume</th><td><span class="keys"><kbd>Esc</kbd><span class="or">or</span><kbd>P</kbd></span></td></tr>
+            </tbody>
+          </table>
+        </article>
       </div>
       <aside class="tip" aria-label="Customising keys">
         <p><strong>Make the keys yours.</strong> Open Settings and search for <code>gamebox</code>, or edit settings such as <code>gamebox.runner.keys.jump</code> and <code>gamebox.snake.keys.up</code> or <code>gamebox.pong.keys.up</code> directly. Each takes a list of <a href="https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_code_values"><code>KeyboardEvent.code</code></a> values, like <code>"Space"</code> or <code>"KeyW"</code>.</p>
@@ -138,7 +165,7 @@
       <h2>Made for VS Code</h2>
       <ul class="feature-grid">
         <li class="card"><strong>Desktop and web</strong><span>Windows, macOS, Linux, vscode.dev and github.dev.</span></li>
-        <li class="card"><strong>Follows your theme</strong><span>Menus, Snake and Pong use your VS Code colours (Pong also has a dark court option); The Runner has light, dark and high-contrast art.</span></li>
+        <li class="card"><strong>Follows your theme</strong><span>Menus, Snake, Pong and Debug Dash use your VS Code colours (Pong also has a dark court option); The Runner has light, dark and high-contrast art.</span></li>
         <li class="card"><strong>Lightweight</strong><span>Art drawn in code, sounds synthesized, zero CPU while paused or hidden.</span></li>
         <li class="card"><strong>Accessible</strong><span>Keyboard-only play, screen-reader labels, and reduced motion support.</span></li>
       </ul>
